@@ -201,14 +201,16 @@ public final class ServiceUtils {
     }
 
     public static void startMicActivityService() {
-        if (!(Constants.Device.isPhone1() || Constants.Device.isPhone2())) return;
+        if (!(Constants.Device.isPhone1() || Constants.Device.isPhone2()
+                || Constants.Device.isPhone4a())) return;
         if (DEBUG) Log.d(TAG, "Starting Mic activity service");
         getContext().startServiceAsUser(new Intent(getContext(), MicActivityService.class),
                 UserHandle.CURRENT);
     }
 
     public static void stopMicActivityService() {
-        if (!(Constants.Device.isPhone1() || Constants.Device.isPhone2())) return;
+        if (!(Constants.Device.isPhone1() || Constants.Device.isPhone2()
+                || Constants.Device.isPhone4a())) return;
         if (DEBUG) Log.d(TAG, "Starting Mic activity service");
         getContext().stopServiceAsUser(new Intent(getContext(), MicActivityService.class),
                 UserHandle.CURRENT);

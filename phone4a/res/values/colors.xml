@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Redrawn from the official Phone (4a) press renders -->
+    <color name="preview_color_4a_body">#ffe8e8eb</color>
+    <color name="preview_color_4a_camera">#ffc9cbd0</color>
+    <color name="preview_color_4a_lens">#ff1b1c20</color>
+    <color name="preview_color_4a_bar">#ffb6b6ba</color>
+    <color name="preview_color_4a_red">#ffff3b30</color>
+</resources>

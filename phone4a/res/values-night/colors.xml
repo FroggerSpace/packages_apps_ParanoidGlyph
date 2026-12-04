@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="preview_color_4a_body">#ff303033</color>
+    <color name="preview_color_4a_camera">#ff2f2f32</color>
+    <color name="preview_color_4a_lens">#ff232325</color>
+    <color name="preview_color_4a_bar">#ff232325</color>
+    <color name="preview_color_4a_red">#ffff3b30</color>
+</resources>

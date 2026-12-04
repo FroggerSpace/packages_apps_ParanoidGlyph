@@ -161,6 +161,15 @@ public class AnimationUtils {
                             return true;
                         }
                     }
+                    case Constants.Device.PHONE4A -> {
+                        // Six white Glyph Bar squares may differ from each other,
+                        // while the red recording LED stays off in normal patterns.
+                        if (arr.length == 7 && arr[6] == 0) {
+                            continue;
+                        } else {
+                            return true;
+                        }
+                    }
                 }
             }
             return false;
@@ -212,6 +221,9 @@ public class AnimationUtils {
                 }
                 case 36 -> {
                     return Constants.Device.PHONE3A;
+                }
+                case 7 -> {
+                    return Constants.Device.PHONE4A;
                 }
             }
         return "";

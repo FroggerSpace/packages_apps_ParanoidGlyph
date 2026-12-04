@@ -202,7 +202,8 @@ public final class AnimationManager {
         StatusManager.setChargingAnimationActive(true);
 
         int[] batteryArray = StatusManager.getBatteryArray();
-        int amount = (int) Math.floor((batteryLevel / 100D) * batteryArray.length);
+        final int len = batteryArray.length;
+        int amount = (int) Math.floor((batteryLevel / 100D) * len);
         int last = StatusManager.getChargingLedLast();
         int next = amount - 1;
 
@@ -211,7 +212,8 @@ public final class AnimationManager {
                 for (int i = last; i <= next; i++) {
                     if (checkInterruption("charging")) throw new InterruptedException();
                     StatusManager.setChargingLedLast(i);
-                    batteryArray[i] = Constants.MAX_PATTERN_BRIGHTNESS;
+                    // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
+                    batteryArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
                         updateLedFrame(batteryArray);
                     Thread.sleep(16, 666000);
                 }
@@ -219,7 +221,7 @@ public final class AnimationManager {
                 for (int i = last; i > next; i--) {
                     if (checkInterruption("charging")) throw new InterruptedException();
                     StatusManager.setChargingLedLast(i);
-                    batteryArray[i] = 0;
+                    batteryArray[len - 1 - i] = 0;
                     updateLedFrame(batteryArray);
                     Thread.sleep(16, 666000);
                 }
@@ -252,7 +254,7 @@ public final class AnimationManager {
 
         try {
             if (checkInterruption("Dismiss charging")) throw new InterruptedException();
-            for (int i = batteryArray.length - 1; i >= 0; i--) {
+            for (int i = 0; i < batteryArray.length; i++) {
                 if (checkInterruption("Dismiss charging")) throw new InterruptedException();
                 if (batteryArray[i] != 0) {
                     StatusManager.setChargingLedLast(i);
@@ -288,7 +290,8 @@ public final class AnimationManager {
             return;
         }
 
-        int amount = (int) Math.round((volumeLevel / 100D) * volumeArray.length);
+        final int len = volumeArray.length;
+        int amount = (int) Math.round((volumeLevel / 100D) * len);
         int last = StatusManager.getVolumeLedLast();
         int next = amount - 1;
 
@@ -297,7 +300,8 @@ public final class AnimationManager {
                 for (int i = last; i <= next; i++) {
                     if (checkInterruption("volume")) throw new InterruptedException();
                     StatusManager.setVolumeLedLast(i);
-                    volumeArray[i] = Constants.MAX_PATTERN_BRIGHTNESS;
+                    // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
+                    volumeArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
                     updateLedFrame(volumeArray);
                     Thread.sleep(16, 666000);
                 }
@@ -305,7 +309,7 @@ public final class AnimationManager {
                 for (int i = last; i > next; i--) {
                     if (checkInterruption("volume")) throw new InterruptedException();
                     StatusManager.setVolumeLedLast(i);
-                    volumeArray[i] = 0;
+                    volumeArray[len - 1 - i] = 0;
                     updateLedFrame(volumeArray);
                     Thread.sleep(16, 666000);
                 }
@@ -343,7 +347,7 @@ public final class AnimationManager {
 
         try {
             if (checkInterruption("Dismiss volume")) throw new InterruptedException();
-            for (int i = volumeArray.length - 1; i >= 0; i--) {
+            for (int i = 0; i < volumeArray.length; i++) {
                 if (volumeArray[i] != 0) {
                     if (checkInterruption("Dismiss volume")) throw new InterruptedException();
                     StatusManager.setVolumeLedLast(i);
@@ -483,6 +487,15 @@ public final class AnimationManager {
             Arrays.fill(zone3, bandBrightness[4]); // high
 
             pattern = AnimationUtils.buildPatternArray(zone1, zone2, zone3);
+        } else if (Constants.Device.isPhone4a()) {
+            // Phone (4a) Glyph Bar: 6 white squares from bottom to top, red stays off.
+            pattern = new int[7];
+            pattern[5] = bandBrightness[0]; // low
+            pattern[4] = bandBrightness[1]; // mid-low
+            pattern[3] = bandBrightness[2]; // mid
+            pattern[2] = bandBrightness[3]; // mid-high
+            pattern[1] = bandBrightness[4]; // high
+            pattern[0] = bandBrightness[4]; // high
         } else {
                 pattern = new int[5];
                 pattern[4] = bandBrightness[0]; // low
@@ -534,6 +547,24 @@ public final class AnimationManager {
             pattern = AnimationUtils.buildPatternArray(zone1, zone2, zone3);
             // pattern = float[zone1.length + zone2.length + zone3.length] fill with zone values
 
+        } else if (Constants.Device.isPhone4a()) {
+            pattern = new float[7]; // red recording LED (index 6) stays off
+            if (snapshot.contains("low")) {
+                pattern[5] = maxPatternBrightness;
+            }
+            if (snapshot.contains("mid_low")) {
+                pattern[4] = maxPatternBrightness;
+            }
+            if (snapshot.contains("mid")) {
+                pattern[3] = maxPatternBrightness;
+            }
+            if (snapshot.contains("mid_high")) {
+                pattern[2] = maxPatternBrightness;
+            }
+            if (snapshot.contains("high")) {
+                pattern[1] = maxPatternBrightness;
+                pattern[0] = maxPatternBrightness;
+            }
         } else {
             pattern = new float[5];
 
@@ -601,6 +632,11 @@ public final class AnimationManager {
             } else if (pattern.length == 36) { // Phone (3a) / Phone (3a) Pro pattern
                     if (pattern[21] < (maxPatternBrightness / 100 * 60)) {
                     Arrays.fill(pattern, 20, 31, maxPatternBrightness / 100 * 60);
+                }
+            } else if (pattern.length == 7) { // Phone (4a) Glyph Bar pattern
+                int essentialLed = ResourceUtils.getInteger("glyph_settings_notifs_essential_led");
+                if (pattern[essentialLed] < (maxPatternBrightness / 100 * 60)) {
+                    pattern[essentialLed] = maxPatternBrightness / 100 * 60;
                 }
             }
         }
@@ -687,7 +723,8 @@ public final class AnimationManager {
             return;
         }
 
-        int amount = (int) Math.round((progressPercent / 100D) * progressArray.length);
+        final int len = progressArray.length;
+        int amount = (int) Math.round((progressPercent / 100D) * len);
         int last = StatusManager.getProgressLedLast();
         int next = amount - 1;
 
@@ -696,7 +733,8 @@ public final class AnimationManager {
                 for (int i = last; i <= next; i++) {
                     if (checkInterruption("progress")) throw new InterruptedException();
                     StatusManager.setProgressLedLast(i);
-                    progressArray[i] = Constants.MAX_PATTERN_BRIGHTNESS;
+                    // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
+                    progressArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
                     updateLedFrame(progressArray);
                     Thread.sleep(16, 666000);
                 }
@@ -704,7 +742,7 @@ public final class AnimationManager {
                 for (int i = last; i > next; i--) {
                     if (checkInterruption("progress")) throw new InterruptedException();
                     StatusManager.setProgressLedLast(i);
-                    progressArray[i] = 0;
+                    progressArray[len - 1 - i] = 0;
                     updateLedFrame(progressArray);
                     Thread.sleep(16, 666000);
                 }
@@ -740,7 +778,7 @@ public final class AnimationManager {
 
         try {
             if (checkInterruption("Dismiss progress")) throw new InterruptedException();
-            for (int i = progressArray.length - 1; i >= 0; i--) {
+            for (int i = 0; i < progressArray.length; i++) {
                 if (progressArray[i] != 0) {
                     if (checkInterruption("Dismiss progress")) throw new InterruptedException();
                     StatusManager.setProgressLedLast(i);

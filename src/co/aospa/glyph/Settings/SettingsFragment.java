@@ -259,7 +259,9 @@ public class SettingsFragment extends SettingsBasePreferenceFragment implements 
         mProgressMediaWhitelistPreference.setEntryValues(
                 mediaData.keySet().toArray(CharSequence[]::new));
 
-        boolean redLedSupported = (Constants.Device.isPhone2() || Constants.Device.isPhone1());
+        boolean redLedSupported = (Constants.Device.isPhone2()
+                || Constants.Device.isPhone1()
+                || Constants.Device.isPhone4a());
         mRedLedCategory = findPreference(Constants.GLYPH_RED_LED_CATEGORY);
         mRedLedCategory.setVisible(redLedSupported);
 
