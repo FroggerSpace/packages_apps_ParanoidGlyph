@@ -257,6 +257,12 @@ public class GlyphAnimationPreference extends Preference {
                                     setGlyphsDrawable(animationImgs[1], Integer.parseInt(split[20]));
                                     setGlyphsDrawable(animationImgs[2], Integer.parseInt(split[31]));
                             });
+                        } else if (Constants.Device.isPhone4a() && split.length == 7) { // Phone (4a) Glyph Bar pattern
+                            mActivity.runOnUiThread(() -> {
+                                for (int i = 0; i < animationSlugs.length; i++) {
+                                    setGlyphsDrawable(animationImgs[i], Integer.parseInt(split[i]));
+                                }
+                            });
                         } else {
                             if (DEBUG) Log.d(TAG, "Animation line length mismatch | name: " + animationName + " | line: " + it.next());
                             updateAnimation(false);

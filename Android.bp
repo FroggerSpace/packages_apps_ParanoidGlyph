@@ -74,6 +74,13 @@ android_app {
     required: ["ParanoidGlyphPhone3aProRes"],
 }
 
+android_app {
+    name: "ParanoidGlyphPhone4a",
+    defaults: ["ParanoidGlyph_defaults"],
+    asset_dirs: ["phone4a/assets"],
+    resource_dirs: ["phone4a/res"],
+}
+
 prebuilt_etc {
     name: "privapp_whitelist_co.aospa.glyph.xml",
     src: "permissions/privapp_whitelist_co.aospa.glyph.xml",

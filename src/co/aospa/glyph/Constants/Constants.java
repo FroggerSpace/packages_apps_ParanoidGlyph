@@ -130,6 +130,7 @@ public final class Constants {
         public static final String PHONE2 = "phone2";
         public static final String PHONE2A = "phone2a";
         public static final String PHONE3A = "phone3a";
+        public static final String PHONE4A = "phone4a";
 
         public static String getDevice() {
             if (device == null)
@@ -152,6 +153,12 @@ public final class Constants {
 
         public static boolean isPhone3a() {
             return getDevice().equals(PHONE3A);
+        }
+
+        // Nothing Phone (4a), codename "frogger": 6 white Glyph Bar squares
+        // (indexes 0..5, top to bottom) plus one red recording LED (index 6).
+        public static boolean isPhone4a() {
+            return getDevice().equals(PHONE4A);
         }
     }
     

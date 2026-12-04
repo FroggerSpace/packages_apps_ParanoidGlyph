@@ -84,6 +84,9 @@ public class OggSettingsFragment extends SettingsBasePreferenceFragment {
                         case Constants.Device.PHONE3A -> {
                             pref.setSummary(R.string.metadata_device_phone3a_proper);
                         }
+                        case Constants.Device.PHONE4A -> {
+                            pref.setSummary(R.string.metadata_device_phone4a_proper);
+                        }
                         default -> {
                             pref.setSummary(R.string.metadata_device_unsupported);
                         }
