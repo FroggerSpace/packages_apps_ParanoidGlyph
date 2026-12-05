@@ -43,12 +43,12 @@ import co.aospa.glyph.Utils.ResourceUtils;
 public class GlyphAnimationPreference extends Preference {
 
     private final String TAG = "GlyphAnimationPreference";
-    private final boolean DEBUG = true;
+    private final boolean DEBUG = false;
 
     private Activity mActivity;
 
     private String animationName;
-    private boolean animationTerminated;
+    private volatile boolean animationTerminated;
     private volatile boolean animationPaused = true;
     private boolean animationReversed = false;
     private int animationTimeBetween = 0;
@@ -191,7 +191,7 @@ public class GlyphAnimationPreference extends Preference {
         if (brightness <= 0) {
             imageView.setAlpha(0.3f);
         } else {
-            float brightnessFactor = (float) (0.4 + 0.6 * (brightness / (double) Constants.getMaxBrightness()));
+            float brightnessFactor = (float) (0.4 + 0.6 * (brightness / (double) Constants.MAX_PATTERN_BRIGHTNESS));
             imageView.setAlpha(brightnessFactor);
         }
     }
@@ -200,9 +200,14 @@ public class GlyphAnimationPreference extends Preference {
         @Override
         public void run() {
             while (!animationTerminated) {
-                while (animationPaused) {
-                    Thread.onSpinWait();
+                while (animationPaused && !animationTerminated) {
+                    try {
+                        Thread.sleep(100);
+                    } catch (InterruptedException e) {
+                        // Woken up by updateAnimation() or stopAnimation()
+                    }
                 }
+                if (animationTerminated) break;
                 String playMode = (animationReversed) ? "reverse" : "forwards";
                 if (DEBUG) Log.d(TAG, "Displaying animation | name: " + animationName + " mode: " + playMode);
                 try (BufferedReader reader = new BufferedReader(new InputStreamReader(
@@ -264,7 +269,7 @@ public class GlyphAnimationPreference extends Preference {
                                 }
                             });
                         } else {
-                            if (DEBUG) Log.d(TAG, "Animation line length mismatch | name: " + animationName + " | line: " + it.next());
+                            if (DEBUG) Log.d(TAG, "Animation line length mismatch | name: " + animationName + " | line: " + String.join(",", split));
                             updateAnimation(false);
                         }
                         Thread.sleep(16, 666000);

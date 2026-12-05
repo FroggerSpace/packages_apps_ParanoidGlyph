@@ -19,16 +19,18 @@
     <!-- Device: Nothing Phone (4a) / frogger -->
     <string name="glyph_settings_device" translatable="false">phone4a</string>
 
-    <!-- The aw20036 driver takes 0..255 per LED -->
+    <!-- The aw20036 driver takes 0..255 per LED. The Glyph Bar is already
+         bright at low values, so the levels follow a curve instead of a
+         straight line: small steps at the dim end, larger ones at the top. -->
     <integer name="glyph_settings_brightness_max" translatable="false">255</integer>
     <integer-array name="glyph_settings_brightness_levels" translatable="false">
-        <item>31</item>
-        <item>62</item>
-        <item>93</item>
-        <item>124</item>
-        <item>155</item>
-        <item>186</item>
-        <item>217</item>
+        <item>10</item>
+        <item>18</item>
+        <item>32</item>
+        <item>56</item>
+        <item>88</item>
+        <item>128</item>
+        <item>180</item>
         <item>@integer/glyph_settings_brightness_max</item>
     </integer-array>
 

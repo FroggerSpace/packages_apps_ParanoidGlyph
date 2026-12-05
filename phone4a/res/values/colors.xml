@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Redrawn from the official Phone (4a) press renders -->
-    <color name="preview_color_4a_body">#ffe8e8eb</color>
-    <color name="preview_color_4a_camera">#ffc9cbd0</color>
-    <color name="preview_color_4a_lens">#ff1b1c20</color>
-    <color name="preview_color_4a_bar">#ffb6b6ba</color>
+    <!-- Based on the Phone (3a) preview palette -->
+    <color name="preview_color_4a_1">#ffc7c6ca</color>
+    <color name="preview_color_4a_2">#ffc7c6ca</color>
+    <color name="preview_color_4a_3">#ffafafb4</color>
+    <color name="preview_color_4a_panel">#ffbdbcc1</color>
+    <color name="preview_color_4a_slot">#ff8e9096</color>
+    <color name="preview_color_4a_led">#ffd6d9d9</color>
     <color name="preview_color_4a_red">#ffff3b30</color>
 </resources>

@@ -1,76 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
-
+<!-- Phone (4a) back, flat artwork in the style of the Phone (3a) preview,
+     measured from the official straight-on product render.
+     Glyph Bar segments are separate views (see glyph_settings_preview_device). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="120dp"
     android:height="254dp"
     android:viewportWidth="120"
     android:viewportHeight="254">
 
-    <group>
-        <!-- Body outline clip -->
-        <clip-path
-            android:pathData="M12,1h96a11,11 0 0 1 11,11v231a11,11 0 0 1 -11,11h-96a11,11 0 0 1 -11,-11v-231A11,11 0 0 1 12,1z" />
+    <!-- Body -->
+    <path
+        android:fillColor="@color/preview_color_4a_1"
+        android:pathData="M14,0h92a14,14 0 0 1 14,14v226a14,14 0 0 1 -14,14h-92a14,14 0 0 1 -14,-14v-226a14,14 0 0 1 14,-14z" />
 
-        <!-- Main body -->
-        <path
-            android:fillColor="@color/preview_color_4a_body"
-            android:pathData="M12,1h96a11,11 0 0 1 11,11v231a11,11 0 0 1 -11,11h-96a11,11 0 0 1 -11,-11v-231A11,11 0 0 1 12,1z" />
+    <!-- Everything on the back, scaled up from the centre so the plain
+         border around the edge stays thin. The Glyph Bar views in
+         glyph_settings_preview_device use the same scale. -->
+    <group
+        android:pivotX="60"
+        android:pivotY="127"
+        android:scaleX="1.06"
+        android:scaleY="1.06">
 
-        <!-- Top antenna band -->
+        <!-- Top plate divider -->
         <path
-            android:fillColor="@color/preview_color_4a_camera"
-            android:pathData="M12,1h96v4h-96z" />
+            android:fillColor="@color/preview_color_4a_3"
+            android:pathData="M6.6,83.7h106.8v0.5h-106.8z" />
 
-        <!-- Bottom antenna band -->
-        <path
-            android:fillColor="@color/preview_color_4a_camera"
-            android:pathData="M12,249h96v4h-96z" />
+        <!-- Camera block, centred on the back, clear of the Glyph Bar -->
+        <group android:translateX="4.8">
 
-        <!-- Camera island -->
-        <path
-            android:fillColor="@color/preview_color_4a_camera"
-            android:pathData="M44,14h52a18,18 0 0 1 0,36h-52a18,18 0 0 1 0,-36z" />
+            <!-- Brushed ring around the camera bump -->
+            <path
+                android:fillColor="@color/preview_color_4a_3"
+                android:pathData="M36.5,22.8h37.4a24.3,24.3 0 0 1 0,48.6h-37.4a24.3,24.3 0 0 1 0,-48.6z" />
 
-        <!-- Camera island inner shadow ring for depth -->
-        <path
-            android:fillColor="#ff2a2b30"
-            android:pathData="M47,17h46a15,15 0 0 1 0,30h-46a15,15 0 0 1 0,-30z" />
+            <!-- Camera bump -->
+            <path
+                android:fillColor="@color/preview_color_4a_2"
+                android:pathData="M36.5,30.75h37.4a16.35,16.35 0 0 1 0,32.7h-37.4a16.35,16.35 0 0 1 0,-32.7z" />
 
-        <!-- Triple camera lenses -->
-        <path
-            android:fillColor="@color/preview_color_4a_lens"
-            android:pathData="M58,32a5,5 0 1 1 0,10a5,5 0 1 1 0,-10z" />
-        <path
-            android:fillColor="#ff000000"
-            android:pathData="M59.5,33.5a3.5,3.5 0 1 1 0,7a3.5,3.5 0 1 1 0,-7z" />
+            <!-- Lens windows: main + ultra wide, periscope -->
+            <path
+                android:fillColor="@color/preview_color_4a_3"
+                android:pathData="M36.5,36.85h15.9a10.25,10.25 0 0 1 0,20.5h-15.9a10.25,10.25 0 0 1 0,-20.5z M73.9,36.85a10.25,10.25 0 1 1 0,20.5a10.25,10.25 0 1 1 0,-20.5z" />
 
-        <path
-            android:fillColor="@color/preview_color_4a_lens"
-            android:pathData="M70,32a5,5 0 1 1 0,10a5,5 0 1 1 0,-10z" />
-        <path
-            android:fillColor="#ff000000"
-            android:pathData="M71.5,33.5a3.5,3.5 0 1 1 0,7a3.5,3.5 0 1 1 0,-7z" />
+            <!-- Flash -->
+            <path
+                android:fillColor="@color/preview_color_4a_3"
+                android:pathData="M63.15,14.4a2.3,2.3 0 1 1 0,4.6a2.3,2.3 0 1 1 0,-4.6z" />
+        </group>
 
+        <!-- Glyph Bar slot, next to the right edge. Darker than the body so
+             lit and unlit segments are easy to tell apart. -->
         <path
-            android:fillColor="@color/preview_color_4a_lens"
-            android:pathData="M82,32a5,5 0 1 1 0,10a5,5 0 1 1 0,-10z" />
-        <path
-            android:fillColor="#ff000000"
-            android:pathData="M83.5,33.5a3.5,3.5 0 1 1 0,7a3.5,3.5 0 1 1 0,-7z" />
+            android:fillColor="@color/preview_color_4a_slot"
+            android:pathData="M107.4,25.4h5.6a0.8,0.8 0 0 1 0.8,0.8v41.4a0.8,0.8 0 0 1 -0.8,0.8h-5.6a0.8,0.8 0 0 1 -0.8,-0.8v-41.4a0.8,0.8 0 0 1 0.8,-0.8z" />
 
-        <!-- Flash -->
+        <!-- Lower panel: wide top, curve on the left, stem down the right -->
         <path
-            android:fillColor="@color/preview_color_4a_lens"
-            android:pathData="M94,32a2,2 0 1 1 0,4a2,2 0 1 1 0,-4z" />
+            android:fillColor="@color/preview_color_4a_panel"
+            android:pathData="M15.6,87.5H104.4a7.6,7.6 0 0 1 7.6,7.6V232.4a7.6,7.6 0 0 1 -7.6,7.6H51.4a7.6,7.6 0 0 1 -7.6,-7.6V162C43.8,151 39,146 29,146H15.6a7.6,7.6 0 0 1 -7.6,-7.6V95.1a7.6,7.6 0 0 1 7.6,-7.6z" />
 
-        <!-- Glyph Bar track: vertical recessed strip to the right of the island -->
+        <!-- Raised details on the panel -->
         <path
-            android:fillColor="@color/preview_color_4a_bar"
-            android:pathData="M106,20h8a2,2 0 0 1 2,2v55a2,2 0 0 1 -2,2h-8a2,2 0 0 1 -2,-2v-55a2,2 0 0 1 2,-2z" />
+            android:fillColor="@color/preview_color_4a_2"
+            android:pathData="M59.75,113.2h19.7a5.35,5.35 0 0 1 0,10.7h-19.7a5.35,5.35 0 0 1 0,-10.7z M24.8,96.5a3.8,5.3 0 1 1 0,10.6a3.8,5.3 0 1 1 0,-10.6z M69.1,149.7h17.6a4.5,4.5 0 0 1 4.5,4.5v63.6a4.5,4.5 0 0 1 -4.5,4.5h-17.6a4.5,4.5 0 0 1 -4.5,-4.5v-63.6a4.5,4.5 0 0 1 4.5,-4.5z" />
 
-        <!-- Glyph Bar inner depth shadow -->
+        <!-- Speaker grille and bottom-left module -->
         <path
-            android:fillColor="#ff0a0a0c"
-            android:pathData="M107.5,21.5h5a0.5,0.5 0 0 1 0.5,0.5v53a0.5,0.5 0 0 1 -0.5,0.5h-5a0.5,0.5 0 0 1 -0.5,-0.5v-53a0.5,0.5 0 0 1 0.5,-0.5z" />
+            android:fillColor="@color/preview_color_4a_3"
+            android:pathData="M25.8,212.4h1.8v3.8h-1.8z M29.9,212.4h1.8v3.8h-1.8z M34,212.4h1.8v3.8h-1.8z M38.1,212.4h1.8v3.8h-1.8z M14.6,222.7h18.8a2,2 0 0 1 2,2v9.7a2,2 0 0 1 -2,2h-18.8a2,2 0 0 1 -2,-2v-9.7a2,2 0 0 1 2,-2z" />
     </group>
 </vector>
