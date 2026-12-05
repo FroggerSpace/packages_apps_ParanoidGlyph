@@ -12,56 +12,56 @@
         android:id="@+id/preview_device_bar1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="26.0dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="20.05dp"
         android:src="@drawable/glyph_led_bar_1" />
 
     <ImageView
         android:id="@+id/preview_device_bar2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="32.2dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="26.41dp"
         android:src="@drawable/glyph_led_bar_2" />
 
     <ImageView
         android:id="@+id/preview_device_bar3"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="38.4dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="32.77dp"
         android:src="@drawable/glyph_led_bar_3" />
 
     <ImageView
         android:id="@+id/preview_device_bar4"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="44.6dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="39.13dp"
         android:src="@drawable/glyph_led_bar_4" />
 
     <ImageView
         android:id="@+id/preview_device_bar5"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="50.8dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="45.49dp"
         android:src="@drawable/glyph_led_bar_5" />
 
     <ImageView
         android:id="@+id/preview_device_bar6"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="57.0dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="51.85dp"
         android:src="@drawable/glyph_led_bar_6" />
 
     <ImageView
         android:id="@+id/preview_device_rec"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="105.2dp"
-        android:layout_marginTop="63.2dp"
+        android:layout_marginLeft="110.14dp"
+        android:layout_marginTop="58.21dp"
         android:src="@drawable/glyph_led_rec" />
 
 </FrameLayout>
