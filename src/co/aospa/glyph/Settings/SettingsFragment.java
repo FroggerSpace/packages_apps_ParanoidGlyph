@@ -434,6 +434,25 @@ public class SettingsFragment extends SettingsBasePreferenceFragment implements 
                 || Constants.Essential.GLYPH_ESSENTIAL_NOTIFICATIONS.equals(preference.getKey())) {
             if (!checkNotificationService(true, preference, true)) return true;
         }
+
+        if (Constants.GLYPH_COMPOSER_PREVIEW.equals(preference.getKey())) {
+            Intent intent = new Intent(getActivity(), GlyphPatternPreviewActivity.class);
+            startActivity(intent);
+            return true;
+        }
+
+        if (Constants.GLYPH_COMPOSER_APPLY.equals(preference.getKey())) {
+            Intent intent = new Intent(getActivity(), GlyphPatternSelectorActivity.class);
+            startActivity(intent);
+            return true;
+        }
+
+        if (Constants.GLYPH_COMPOSER_CREATE.equals(preference.getKey())) {
+            Intent intent = new Intent(getActivity(), GlyphPatternCreatorActivity.class);
+            startActivity(intent);
+            return true;
+        }
+
         return super.onPreferenceTreeClick(preference);
     }
 

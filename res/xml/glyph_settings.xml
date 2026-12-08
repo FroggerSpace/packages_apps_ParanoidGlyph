@@ -109,6 +109,21 @@
             </intent>
         </Preference>
 
+        <Preference
+            android:key="glyph_settings_composer_preview"
+            android:title="@string/glyph_settings_composer_preview_title"
+            android:summary="@string/glyph_settings_composer_preview_summary" />
+
+        <Preference
+            android:key="glyph_settings_composer_apply"
+            android:title="@string/glyph_settings_composer_apply_title"
+            android:summary="@string/glyph_settings_composer_apply_summary" />
+
+        <Preference
+            android:key="glyph_settings_composer_create"
+            android:title="@string/glyph_settings_composer_create_title"
+            android:summary="@string/glyph_settings_composer_create_summary" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

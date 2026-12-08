@@ -114,6 +114,10 @@ public final class Constants {
 
     public static final String GLYPH_NOTIFS_APP_GLOBAL_ANIMATION_ENABLE = "glyph_settings_notifications_global_animation";
 
+    public static final String GLYPH_COMPOSER_PREVIEW = "glyph_settings_composer_preview";
+    public static final String GLYPH_COMPOSER_APPLY = "glyph_settings_composer_apply";
+    public static final String GLYPH_COMPOSER_CREATE = "glyph_settings_composer_create";
+
     public static class Essential {
         public static final String GLYPH_ESSENTIAL_NOTIFICATIONS = "glyph_settings_essential_notifications";
 
