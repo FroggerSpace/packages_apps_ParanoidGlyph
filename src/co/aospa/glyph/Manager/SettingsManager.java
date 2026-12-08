@@ -121,7 +121,10 @@ public final class SettingsManager {
 
     public static int getGlyphBrightnessSetting() {
         Context ctx = getContext();
-        int d = 3; if ("white".equals(FileUtils.readLine("/mnt/vendor/persist/color"))) d = 2;
+        int d = 3;
+        if ("white".equals(FileUtils.readLine("/mnt/vendor/persist/color"))) d = 2;
+        // Phone (4a) Glyph Bar is brighter at low driver values; use higher default index
+        if (Constants.Device.isPhone4a()) d = 5;
         return PreferenceManager.getDefaultSharedPreferences(ctx)
                 .getInt(Constants.GLYPH_BRIGHTNESS, d);
     }
