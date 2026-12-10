@@ -285,6 +285,7 @@
     <string name="file_already_exported_summary">File already saved</string>
 
     <!-- Glyph Composer -->
+    <string name="glyph_settings_composer_title">Glyph Composer</string>
     <string name="glyph_settings_composer_preview_title">Preview patterns</string>
     <string name="glyph_settings_composer_preview_summary">Preview composer and fallback animations</string>
 

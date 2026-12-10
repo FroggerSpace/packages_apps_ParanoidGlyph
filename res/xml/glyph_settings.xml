@@ -81,6 +81,30 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="glyph_settings_composer"
+        android:title="@string/glyph_settings_composer_title">
+
+        <Preference
+            android:key="glyph_settings_composer_preview"
+            android:icon="@drawable/ic_live"
+            android:title="@string/glyph_settings_composer_preview_title"
+            android:summary="@string/glyph_settings_composer_preview_summary" />
+
+        <Preference
+            android:key="glyph_settings_composer_apply"
+            android:icon="@drawable/ic_call_check"
+            android:title="@string/glyph_settings_composer_apply_title"
+            android:summary="@string/glyph_settings_composer_apply_summary" />
+
+        <Preference
+            android:key="glyph_settings_composer_create"
+            android:icon="@drawable/ic_app_registration"
+            android:title="@string/glyph_settings_composer_create_title"
+            android:summary="@string/glyph_settings_composer_create_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="glyph_settings_notifs"
         android:title="@string/glyph_settings_notifs_title" >
 
@@ -108,21 +132,6 @@
                 <extra android:name="fragment" android:value=".Settings.EssentialRulesFragment" />
             </intent>
         </Preference>
-
-        <Preference
-            android:key="glyph_settings_composer_preview"
-            android:title="@string/glyph_settings_composer_preview_title"
-            android:summary="@string/glyph_settings_composer_preview_summary" />
-
-        <Preference
-            android:key="glyph_settings_composer_apply"
-            android:title="@string/glyph_settings_composer_apply_title"
-            android:summary="@string/glyph_settings_composer_apply_summary" />
-
-        <Preference
-            android:key="glyph_settings_composer_create"
-            android:title="@string/glyph_settings_composer_create_title"
-            android:summary="@string/glyph_settings_composer_create_summary" />
 
     </PreferenceCategory>
 
