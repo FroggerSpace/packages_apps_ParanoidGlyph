@@ -33,7 +33,7 @@
         <item>7</item>
     </integer-array>
 
-    <!-- Battery Animations: one square per charge step -->
+    <!-- Battery Animations: all seven LEDs, including the red recording LED. -->
     <integer name="glyph_settings_battery_levels_num" translatable="false">7</integer>
 
     <!-- Call Animations -->

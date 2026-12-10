@@ -33,6 +33,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import co.aospa.glyph.Manager.AnimationManager;
@@ -51,6 +52,9 @@ public class ChargingService extends Service {
     private PowerManager mPowerManager;
 
     private Sensor mAccelerometerSensor;
+    private boolean mPowerConnected;
+    private long mLastShake;
+    private static final long CHARGING_DISPLAY_DURATION_MS = 1190;
     private static final float ACCELEROMETER_THRESHOLD = 10.0f;
     private static final float ZFACEDOWN_THRESHOLD = -5.0f;
 
@@ -63,6 +67,7 @@ public class ChargingService extends Service {
 
     @Override
     public void onCreate() {
+        super.onCreate();
         if (DEBUG) Log.d(TAG, "Creating service");
 
         // Add a handler thread
@@ -75,12 +80,13 @@ public class ChargingService extends Service {
         mSensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
         mPowerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
 
-        mAccelerometerSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        mAccelerometerSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER, true);
+        if (mAccelerometerSensor == null) {
+            mAccelerometerSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        }
 
-        IntentFilter powerMonitor = new IntentFilter();
-        powerMonitor.addAction(Intent.ACTION_POWER_CONNECTED);
-        powerMonitor.addAction(Intent.ACTION_POWER_DISCONNECTED);
-        registerReceiver(mPowerMonitor, powerMonitor);
+        // BATTERY_CHANGED is sticky, so starting while already plugged in also works.
+        registerReceiver(mPowerMonitor, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
     }
 
     @Override
@@ -94,7 +100,7 @@ public class ChargingService extends Service {
         if (DEBUG) Log.d(TAG, "Destroying service");
         this.unregisterReceiver(mPowerMonitor);
         onPowerDisconnected();
-        thread.quit();
+        thread.quitSafely();
         super.onDestroy();
     }
 
@@ -111,13 +117,18 @@ public class ChargingService extends Service {
         if (DEBUG) Log.d(TAG, "Power connected");
         if (DEBUG) Log.d(TAG, "Battery level: " + getBatteryLevel());
         playChargingAnimation(true);
-        mSensorManager.registerListener(mSensorEventListener,
-            mAccelerometerSensor, SensorManager.SENSOR_DELAY_NORMAL);
+        if (mAccelerometerSensor != null) {
+            mSensorManager.registerListener(mSensorEventListener,
+                    mAccelerometerSensor, SensorManager.SENSOR_DELAY_NORMAL);
+        }
     }
 
     private void onPowerDisconnected() {
         if (DEBUG) Log.d(TAG, "Power disconnected");
-	      mSensorManager.unregisterListener(mSensorEventListener);
+        mPowerConnected = false;
+        mSensorManager.unregisterListener(mSensorEventListener);
+        mThreadHandler.removeCallbacksAndMessages(null);
+        mThreadHandler.post(dismissCharging);
     }
 
     private void playChargingAnimation(boolean wait) {
@@ -126,35 +137,43 @@ public class ChargingService extends Service {
         mThreadHandler.post(() -> {
             AnimationManager.playCharging(getBatteryLevel(), wait);
         });
-        mThreadHandler.postDelayed(dismissCharging, 1190);
+        mThreadHandler.postDelayed(dismissCharging, CHARGING_DISPLAY_DURATION_MS);
     }
 
     private final BroadcastReceiver mPowerMonitor = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (intent.getAction().equals(Intent.ACTION_POWER_CONNECTED)) {
+            boolean connected = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+            if (connected == mPowerConnected) return;
+            mPowerConnected = connected;
+            if (connected) {
                 onPowerConnected();
-            } else if (intent.getAction().equals(Intent.ACTION_POWER_DISCONNECTED)) {
+            } else {
                 onPowerDisconnected();
             }
         }
     };
 
     private final SensorEventListener mSensorEventListener = new SensorEventListener() {
-	      @Override
-	      public void onSensorChanged(SensorEvent event) {
-		        float x = event.values[0];
-		        float y = event.values[1];
-		        float z = event.values[2];
-		        float acceleration = (float) Math.sqrt(x * x + y * y + z * z);
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            if (!mPowerConnected) return;
+            float x = event.values[0];
+            float y = event.values[1];
+            float z = event.values[2];
+            float acceleration = (float) Math.sqrt(x * x + y * y + z * z);
+            long now = SystemClock.elapsedRealtime();
 
-		        if (acceleration > ACCELEROMETER_THRESHOLD && z <= ZFACEDOWN_THRESHOLD && !mPowerManager.isInteractive() ) {
-			          playChargingAnimation(false);
-		        }
-	      }
+            if (acceleration > ACCELEROMETER_THRESHOLD && z <= ZFACEDOWN_THRESHOLD
+                    && !mPowerManager.isInteractive()
+                    && now - mLastShake >= CHARGING_DISPLAY_DURATION_MS) {
+                mLastShake = now;
+                playChargingAnimation(false);
+            }
+        }
 
-	      @Override
-	      public void onAccuracyChanged(Sensor sensor, int accuracy) {
-	      }
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {
+        }
     };
 }

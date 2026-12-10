@@ -198,12 +198,13 @@ public final class AnimationManager {
         if (!check("charging", wait))
             return;
 
+        acquireWakeLock(Constants.CONTEXT);
         StatusManager.setAnimationActive(true);
         StatusManager.setChargingAnimationActive(true);
 
         int[] batteryArray = StatusManager.getBatteryArray();
         final int len = batteryArray.length;
-        int amount = (int) Math.floor((batteryLevel / 100D) * len);
+        int amount = (int) Math.ceil((Math.max(0, Math.min(100, batteryLevel)) / 100D) * len);
         int last = StatusManager.getChargingLedLast();
         int next = amount - 1;
 
@@ -214,7 +215,7 @@ public final class AnimationManager {
                     StatusManager.setChargingLedLast(i);
                     // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
                     batteryArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
-                        updateLedFrame(batteryArray);
+                    updateLedFrame(batteryArray);
                     Thread.sleep(16, 666000);
                 }
             } else if (last > next) {
@@ -237,6 +238,7 @@ public final class AnimationManager {
             StatusManager.setAnimationActive(false);
             StatusManager.setBatteryArray(batteryArray);
             if (DEBUG) Log.d(TAG, "Done playing animation | name: charging");
+            releaseWakeLock();
         }
     }
 
@@ -244,12 +246,15 @@ public final class AnimationManager {
         int[] emptyArray = new int[ResourceUtils.getInteger("glyph_settings_battery_levels_num")];
         int[] batteryArray = StatusManager.getBatteryArray();
 
-        if (Arrays.equals(emptyArray, batteryArray))
+        if (Arrays.equals(emptyArray, batteryArray)) {
+            StatusManager.setChargingAnimationActive(false);
             return;
+        }
 
         if (!check("Dismiss charging", false))
             return;
 
+        acquireWakeLock(Constants.CONTEXT);
         StatusManager.setAnimationActive(true);
 
         try {
@@ -272,6 +277,7 @@ public final class AnimationManager {
             StatusManager.setChargingAnimationActive(false);
             StatusManager.setAnimationActive(false);
             if (DEBUG) Log.d(TAG, "Done playing animation | name: Dismiss charging");
+            releaseWakeLock();
         }
     }
 
