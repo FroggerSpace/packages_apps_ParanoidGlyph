@@ -17,11 +17,10 @@
 package co.aospa.glyph.Settings;
 
 import android.app.Activity;
+import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -33,8 +32,6 @@ import android.widget.Toast;
 import co.aospa.glyph.Composer.GlyphComposerParser;
 import co.aospa.glyph.Composer.GlyphPattern;
 import co.aospa.glyph.Manager.AnimationManager;
-import co.aospa.glyph.Manager.SettingsManager;
-import co.aospa.glyph.R;
 
 public class GlyphPatternPreviewActivity extends Activity {
 
@@ -49,15 +46,12 @@ public class GlyphPatternPreviewActivity extends Activity {
     private GlyphPattern composerPattern;
     private boolean hasComposerPattern = false;
 
-    private Handler previewHandler;
     private boolean isPreviewRunning = false;
-    private Thread fallbackThread;
+    private Thread previewThread;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        previewHandler = new Handler(Looper.getMainLooper());
 
         ScrollView scrollView = createLayout();
         setContentView(scrollView);
@@ -144,56 +138,30 @@ public class GlyphPatternPreviewActivity extends Activity {
         currentRingtoneUri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_RINGTONE);
 
         if (currentRingtoneUri != null) {
-            String path = currentRingtoneUri.getPath();
-            if (path != null) {
-                int lastDot = path.lastIndexOf('.');
-                if (lastDot > 0) {
-                    String basePath = path.substring(0, lastDot);
-                    String glyphPath = basePath + ".glyphring";
-                    java.io.File glyphFile = new java.io.File(glyphPath);
-
-                    if (glyphFile.exists() && glyphFile.canRead()) {
-                        composerPattern = GlyphComposerParser.parseFromFile(glyphPath);
-                        if (composerPattern != null && GlyphComposerParser.isValid(composerPattern)) {
-                            hasComposerPattern = true;
-                            runOnUiThread(() -> {
-                                statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
-                                        "✓ Composer pattern found (" + composerPattern.getFrames().size() + " frames, " +
-                                        composerPattern.getDuration() + "ms)\n\n" +
-                                        "Tap 'Preview Composer Pattern' to play it on Glyphs.");
-                                previewComposerButton.setEnabled(true);
-                            });
-                        } else {
-                            runOnUiThread(() -> {
-                                statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
-                                        "✗ Composer pattern file exists but is invalid or empty.");
-                            });
-                        }
-                    } else {
-                        runOnUiThread(() -> {
-                            statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
-                                    "ℹ No composer pattern (.glyphring file) found for this ringtone.\n" +
-                                    "Fallback pattern will be used instead.");
-                            previewFallbackButton.setEnabled(true);
-                        });
-                    }
-                }
+            composerPattern = GlyphComposerParser.getPatternForRingtone(this, currentRingtoneUri);
+            hasComposerPattern = composerPattern != null;
+            if (hasComposerPattern) {
+                statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
+                        "✓ Composer pattern found (" + composerPattern.getFrames().size() + " frames, " +
+                        composerPattern.getDuration() + "ms)\n\n" +
+                        "Tap 'Preview Composer Pattern' to play it on Glyphs.");
+            } else {
+                statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
+                        "No composer pattern applied to this ringtone.\n" +
+                        "Fallback pattern will be used instead.");
             }
         } else {
-            runOnUiThread(() -> {
-                statusText.setText("No default ringtone set.\n\n" +
-                        "Set a ringtone in Sound settings to preview patterns.");
-            });
+            statusText.setText("No default ringtone set.\n\n" +
+                    "Set a ringtone in Sound settings to preview patterns.");
         }
 
-        // Always enable fallback preview (uses default notification animation)
-        runOnUiThread(() -> previewFallbackButton.setEnabled(true));
+        updateButtonsState();
     }
 
     private String getRingtoneTitle(Uri uri) {
         try {
-            return RingtoneManager.getRingtone(this, uri).getTitle(this);
-        } catch (Exception e) {
+            return Ringtone.getTitle(this, uri, false, false);
+        } catch (RuntimeException e) {
             return "Unknown";
         }
     }
@@ -208,40 +176,18 @@ public class GlyphPatternPreviewActivity extends Activity {
         updateButtonsState();
         statusText.setText("Playing composer pattern on Glyphs...");
 
-        new Thread(() -> {
+        previewThread = new Thread(() -> {
             try {
-                for (GlyphPattern.GlyphFrame frame : composerPattern.getFrames()) {
-                    if (!isPreviewRunning) break;
-
-                    // Convert frame to LED pattern for Phone (4a) - 7 LEDs (0-5 white, 6 red)
-                    int[] ledPattern = new int[7];
-
-                    // Map zones to Phone (4a) LEDs
-                    // Zones 0-5 = white LEDs (top to bottom), zone 6 = red LED
-                    for (int zone : frame.getZones()) {
-                        if (zone >= 0 && zone < 7) {
-                            ledPattern[zone] = frame.getBrightness();
-                        }
-                    }
-
-                    final int[] pattern = ledPattern;
-                    runOnUiThread(() -> AnimationManager.updateLedFrame(pattern));
-                    Thread.sleep(frame.getDuration());
-                }
-
-                // Clear LEDs after preview
+                AnimationManager.playComposerPattern(composerPattern, false);
+            } finally {
                 runOnUiThread(() -> {
-                    AnimationManager.clearLEDs();
+                    isPreviewRunning = false;
+                    updateButtonsState();
                     statusText.setText("Composer pattern preview complete.");
                 });
-
-            } catch (InterruptedException e) {
-                Log.d(TAG, "Preview interrupted");
-            } finally {
-                isPreviewRunning = false;
-                runOnUiThread(this::updateButtonsState);
             }
-        }).start();
+        });
+        previewThread.start();
     }
 
     private void previewFallbackPattern() {
@@ -249,31 +195,27 @@ public class GlyphPatternPreviewActivity extends Activity {
         updateButtonsState();
         statusText.setText("Playing fallback pattern (default notification animation)...");
 
-        fallbackThread = new Thread(() -> {
+        previewThread = new Thread(() -> {
             try {
                 // Play default notification animation
                 AnimationManager.playCsv(this, "Sharp", false);
             } catch (Exception e) {
                 Log.e(TAG, "Error playing fallback pattern", e);
             } finally {
-                isPreviewRunning = false;
                 runOnUiThread(() -> {
+                    isPreviewRunning = false;
                     updateButtonsState();
                     statusText.setText("Fallback pattern preview complete.");
                 });
             }
         });
-        fallbackThread.start();
+        previewThread.start();
     }
 
     private void stopPreview() {
-        isPreviewRunning = false;
-        if (fallbackThread != null) {
-            fallbackThread.interrupt();
+        if (previewThread != null && isPreviewRunning) {
+            previewThread.interrupt();
         }
-        AnimationManager.clearLEDs();
-        AnimationManager.clearLEDs();
-        updateButtonsState();
         statusText.setText("Preview stopped.");
     }
 

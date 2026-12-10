@@ -19,6 +19,7 @@ package co.aospa.glyph.Services;
 import android.content.Intent;
 import android.database.Cursor;
 import android.media.AudioManager;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -33,6 +34,8 @@ import android.util.Log;
 import co.aospa.glyph.Manager.AnimationManager;
 import co.aospa.glyph.Manager.SettingsManager;
 import co.aospa.glyph.Constants.Constants;
+import co.aospa.glyph.Composer.GlyphComposerParser;
+import co.aospa.glyph.Composer.GlyphPattern;
 import co.aospa.glyph.Utils.ResourceUtils;
 
 public class CallReceiverService extends InCallService {
@@ -47,6 +50,7 @@ public class CallReceiverService extends InCallService {
 
     private int contactId = 0;
     private String callingPkg = null;
+    private volatile boolean mComposerPlaying;
 
     private final Runnable playCall = new Runnable() {
         @Override
@@ -65,10 +69,24 @@ public class CallReceiverService extends InCallService {
                     );
                 }
             } else {
-                AnimationManager.playCall(
-                        SettingsManager.getGlyphCallAnimation(),
-                        SettingsManager.isGlyphCallAnimationReversed()
-                );
+                GlyphPattern pattern = Constants.Device.isPhone4a()
+                        ? GlyphComposerParser.getPatternForRingtone(CallReceiverService.this,
+                                RingtoneManager.getActualDefaultRingtoneUri(
+                                        CallReceiverService.this, RingtoneManager.TYPE_RINGTONE))
+                        : null;
+                if (pattern != null) {
+                    mComposerPlaying = true;
+                    try {
+                        AnimationManager.playComposerPattern(pattern, true);
+                    } finally {
+                        mComposerPlaying = false;
+                    }
+                } else {
+                    AnimationManager.playCall(
+                            SettingsManager.getGlyphCallAnimation(),
+                            SettingsManager.isGlyphCallAnimationReversed()
+                    );
+                }
             }
         }
     };
@@ -184,6 +202,7 @@ public class CallReceiverService extends InCallService {
         if (mThreadHandler.hasCallbacks(playCall))
             mThreadHandler.removeCallbacks(playCall);
         AnimationManager.stopCall();
+        if (mComposerPlaying) thread.interrupt();
     }
 
     private final AudioManager.OnModeChangedListener mAudioManagerOnModeChangedListener

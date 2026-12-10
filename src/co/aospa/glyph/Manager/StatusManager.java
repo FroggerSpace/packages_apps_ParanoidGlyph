@@ -39,7 +39,7 @@ public final class StatusManager {
     private static int[] volumeArray = new int[ResourceUtils.getInteger("glyph_settings_volume_levels_num")];
     private static int[] progressArray = new int[ResourceUtils.getInteger("glyph_settings_volume_levels_num")];
 
-    private static boolean callLedEnabled = false;
+    private static volatile boolean callLedEnabled = false;
 
     public static boolean isAnimationActive() {
         return animationActive;

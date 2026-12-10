@@ -18,6 +18,7 @@ package co.aospa.glyph.Manager;
 
 import android.content.Context;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 
 import com.android.internal.util.ArrayUtils;
@@ -36,6 +37,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import co.aospa.glyph.Constants.Constants;
+import co.aospa.glyph.Composer.GlyphComposerParser;
+import co.aospa.glyph.Composer.GlyphPattern;
 import co.aospa.glyph.Utils.AnimationUtils;
 import co.aospa.glyph.Utils.FileUtils;
 import co.aospa.glyph.Utils.ResourceUtils;
@@ -364,6 +367,58 @@ public final class AnimationManager {
             StatusManager.setVolumeAnimationActive(false);
             StatusManager.setAnimationActive(false);
             if (DEBUG) Log.d(TAG, "Done playing animation | name: Dismiss volume");
+            releaseWakeLock();
+        }
+    }
+
+    public static void playComposerPattern(GlyphPattern pattern, boolean repeat) {
+        if (!Constants.Device.isPhone4a() || !GlyphComposerParser.isValid(pattern)) return;
+        if (Thread.currentThread().isInterrupted()) return;
+
+        String name = repeat ? "call" : "composer";
+        if (repeat) StatusManager.setCallLedEnabled(true);
+        if (!check(name, repeat)) {
+            if (repeat) StatusManager.setCallLedEnabled(false);
+            return;
+        }
+
+        acquireWakeLock(Constants.CONTEXT);
+        if (repeat) {
+            StatusManager.setCallLedActive(true);
+        } else {
+            StatusManager.setAnimationActive(true);
+        }
+
+        try {
+            do {
+                long start = SystemClock.elapsedRealtime();
+                for (GlyphPattern.GlyphFrame frame : pattern.getFrames()) {
+                    if (checkInterruption(name)) throw new InterruptedException();
+                    long delay = frame.getTimestamp() - (SystemClock.elapsedRealtime() - start);
+                    if (delay > 0) Thread.sleep(delay);
+                    if (checkInterruption(name)) throw new InterruptedException();
+
+                    int[] leds = new int[7];
+                    for (int zone : frame.getZones()) {
+                        leds[zone] = frame.getBrightness();
+                    }
+                    updateLedFrame(leds);
+                    Thread.sleep(frame.getDuration());
+                    clearLEDs();
+                }
+                long remaining = pattern.getDuration() - (SystemClock.elapsedRealtime() - start);
+                if (remaining > 0) Thread.sleep(remaining);
+            } while (repeat && StatusManager.isCallLedEnabled());
+        } catch (InterruptedException e) {
+            if (DEBUG) Log.d(TAG, "Composer pattern interrupted");
+        } finally {
+            clearLEDs();
+            if (repeat) {
+                StatusManager.setCallLedEnabled(false);
+                StatusManager.setCallLedActive(false);
+            } else {
+                StatusManager.setAnimationActive(false);
+            }
             releaseWakeLock();
         }
     }
