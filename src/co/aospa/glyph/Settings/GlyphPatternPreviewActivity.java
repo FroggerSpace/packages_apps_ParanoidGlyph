@@ -82,26 +82,17 @@ public class GlyphPatternPreviewActivity extends Activity {
         int paddingVertical = 50;
         layout.setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical);
 
-        TextView title = new TextView(this);
-        title.setText("Glyph Pattern Preview");
-        title.setTextSize(20);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setPadding(0, 0, 0, 30);
-
         statusText = new TextView(this);
-        statusText.setText("Analyzing current ringtone...");
+        statusText.setText("Loading...");
         statusText.setTextSize(14);
-        statusText.setPadding(0, 0, 0, 30);
-        statusText.setLineSpacing(8, 1.0f);
+        statusText.setPadding(0, 0, 0, 12);
+        statusText.setLineSpacing(6, 1.0f);
 
         TextView infoText = new TextView(this);
-        infoText.setText("This preview shows the Glyph pattern for your current ringtone.\n" +
-                "Composer pattern: Custom pattern from .glyphring file (if available).\n" +
-                "Fallback pattern: Default notification animation used when no composer pattern exists.\n\n" +
-                "Phone (4a) has 6 white Glyph Bar LEDs + 1 red recording LED.");
+        infoText.setText("Fallback: Default notification animation");
         infoText.setTextSize(12);
         infoText.setTextColor(0xFF999999);
-        infoText.setPadding(0, 0, 0, 30);
+        infoText.setPadding(0, 0, 0, 24);
 
         previewComposerButton = new Button(this);
         previewComposerButton.setText("Preview Composer Pattern");
@@ -125,7 +116,6 @@ public class GlyphPatternPreviewActivity extends Activity {
         buttonLayout.addView(previewFallbackButton);
         buttonLayout.addView(stopButton);
 
-        layout.addView(title);
         layout.addView(statusText);
         layout.addView(infoText);
         layout.addView(buttonLayout);
@@ -141,18 +131,15 @@ public class GlyphPatternPreviewActivity extends Activity {
             composerPattern = GlyphComposerParser.getPatternForRingtone(this, currentRingtoneUri);
             hasComposerPattern = composerPattern != null;
             if (hasComposerPattern) {
-                statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
-                        "✓ Composer pattern found (" + composerPattern.getFrames().size() + " frames, " +
-                        composerPattern.getDuration() + "ms)\n\n" +
-                        "Tap 'Preview Composer Pattern' to play it on Glyphs.");
+                statusText.setText("Ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n" +
+                        "Composer pattern: " + composerPattern.getFrames().size() + " frames · " +
+                        composerPattern.getDuration() + "ms");
             } else {
-                statusText.setText("Current ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n\n" +
-                        "No composer pattern applied to this ringtone.\n" +
-                        "Fallback pattern will be used instead.");
+                statusText.setText("Ringtone: " + getRingtoneTitle(currentRingtoneUri) + "\n" +
+                        "Composer pattern: None");
             }
         } else {
-            statusText.setText("No default ringtone set.\n\n" +
-                    "Set a ringtone in Sound settings to preview patterns.");
+            statusText.setText("No default ringtone set.");
         }
 
         updateButtonsState();
@@ -174,7 +161,7 @@ public class GlyphPatternPreviewActivity extends Activity {
 
         isPreviewRunning = true;
         updateButtonsState();
-        statusText.setText("Playing composer pattern on Glyphs...");
+        statusText.setText("Playing composer pattern...");
 
         previewThread = new Thread(() -> {
             try {
@@ -183,7 +170,7 @@ public class GlyphPatternPreviewActivity extends Activity {
                 runOnUiThread(() -> {
                     isPreviewRunning = false;
                     updateButtonsState();
-                    statusText.setText("Composer pattern preview complete.");
+                    statusText.setText("Preview complete.");
                 });
             }
         });
@@ -193,7 +180,7 @@ public class GlyphPatternPreviewActivity extends Activity {
     private void previewFallbackPattern() {
         isPreviewRunning = true;
         updateButtonsState();
-        statusText.setText("Playing fallback pattern (default notification animation)...");
+        statusText.setText("Playing fallback pattern...");
 
         previewThread = new Thread(() -> {
             try {
@@ -205,7 +192,7 @@ public class GlyphPatternPreviewActivity extends Activity {
                 runOnUiThread(() -> {
                     isPreviewRunning = false;
                     updateButtonsState();
-                    statusText.setText("Fallback pattern preview complete.");
+                    statusText.setText("Preview complete.");
                 });
             }
         });

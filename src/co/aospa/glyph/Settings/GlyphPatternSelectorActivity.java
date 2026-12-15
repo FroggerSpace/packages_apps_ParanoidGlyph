@@ -79,12 +79,12 @@ public class GlyphPatternSelectorActivity extends Activity {
         title.setPadding(0, 0, 0, 20);
 
         statusText = new TextView(this);
-        statusText.setText("Select a pattern to apply to your current ringtone");
+        statusText.setText("Scanning Glyph/Ringtones, Notifications, Call...");
         statusText.setTextSize(12);
         statusText.setPadding(0, 0, 0, 20);
 
         TextView ringtoneLabel = new TextView(this);
-        ringtoneLabel.setText("Current Ringtone:");
+        ringtoneLabel.setText("Ringtone");
         ringtoneLabel.setTextSize(16);
         ringtoneLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         ringtoneLabel.setPadding(0, 10, 0, 5);
@@ -95,7 +95,7 @@ public class GlyphPatternSelectorActivity extends Activity {
         currentRingtoneText.setPadding(0, 0, 0, 20);
 
         TextView patternLabel = new TextView(this);
-        patternLabel.setText("Current Glyph Pattern:");
+        patternLabel.setText("Current Pattern");
         patternLabel.setTextSize(16);
         patternLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         patternLabel.setPadding(0, 10, 0, 5);
@@ -106,7 +106,7 @@ public class GlyphPatternSelectorActivity extends Activity {
         currentPatternText.setPadding(0, 0, 0, 20);
 
         TextView availableLabel = new TextView(this);
-        availableLabel.setText("Available Patterns (.glyphring files):");
+        availableLabel.setText("Available Patterns");
         availableLabel.setTextSize(16);
         availableLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         availableLabel.setPadding(0, 10, 0, 5);
@@ -118,7 +118,7 @@ public class GlyphPatternSelectorActivity extends Activity {
         patternListView.setLayoutParams(lp);
 
         selectPatternButton = new Button(this);
-        selectPatternButton.setText("Apply Selected Pattern");
+        selectPatternButton.setText("Apply Pattern");
         selectPatternButton.setEnabled(false);
         selectPatternButton.setOnClickListener(v -> applySelectedPattern());
 
@@ -154,9 +154,8 @@ public class GlyphPatternSelectorActivity extends Activity {
         }
 
         GlyphPattern pattern = GlyphComposerParser.getPatternForRingtone(this, currentRingtoneUri);
-        currentPatternText.setText(pattern == null ? "None (using fallback)"
-                : "Applied pattern (" + pattern.getFrames().size() + " frames, "
-                        + pattern.getDuration() + "ms)");
+        currentPatternText.setText(pattern == null ? "None (fallback)"
+                : pattern.getFrames().size() + " frames · " + pattern.getDuration() + "ms");
     }
 
     private void scanPatterns() {
@@ -212,7 +211,8 @@ public class GlyphPatternSelectorActivity extends Activity {
             selectPatternButton.setEnabled(currentRingtoneUri != null);
         });
 
-        statusText.setText("Found " + patternFiles.size() + " pattern(s). Select one and tap Apply.");
+        int count = patternFiles.size();
+        statusText.setText(count + (count == 1 ? " pattern" : " patterns") + " in Glyph/{Ringtones,Notifications,Call}");
     }
 
     private void applySelectedPattern() {

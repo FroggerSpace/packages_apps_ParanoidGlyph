@@ -63,6 +63,7 @@ public class GlyphPatternCreatorActivity extends Activity {
     private SeekBar durationSeeker;
     private TextView brightnessValue;
     private TextView durationValue;
+    private TextView framesLabel;
     private LinearLayout framesList;
     private Button addFrameButton;
     private Button previewButton;
@@ -116,23 +117,17 @@ public class GlyphPatternCreatorActivity extends Activity {
         title.setPadding(0, 0, 0, 20);
 
         statusText = new TextView(this);
-        statusText.setText("Design your custom Glyph pattern. Phone (4a) has 6 white LEDs (0-5) + 1 red LED (6).");
+        statusText.setText("0 frames · 0/" + LED_COUNT + " LEDs (0-5 White, 6 Red)");
         statusText.setTextSize(12);
         statusText.setTextColor(0xFF999999);
         statusText.setPadding(0, 0, 0, 20);
 
         // Quick Templates
         TextView templatesLabel = new TextView(this);
-        templatesLabel.setText("Quick Templates (15s):");
+        templatesLabel.setText("Templates (15s)");
         templatesLabel.setTextSize(16);
         templatesLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         templatesLabel.setPadding(0, 10, 0, 5);
-
-        TextView templatesDesc = new TextView(this);
-        templatesDesc.setText("Load a pre-made pattern, then customize if needed");
-        templatesDesc.setTextSize(11);
-        templatesDesc.setTextColor(0xFF999999);
-        templatesDesc.setPadding(0, 0, 0, 10);
 
         LinearLayout templatesLayout = new LinearLayout(this);
         templatesLayout.setOrientation(LinearLayout.HORIZONTAL);
@@ -180,7 +175,7 @@ public class GlyphPatternCreatorActivity extends Activity {
 
         // LED Grid
         TextView ledLabel = new TextView(this);
-        ledLabel.setText("Select LED Zones:");
+        ledLabel.setText("LED Zones");
         ledLabel.setTextSize(16);
         ledLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         ledLabel.setPadding(0, 10, 0, 5);
@@ -207,7 +202,7 @@ public class GlyphPatternCreatorActivity extends Activity {
 
         // Frame settings
         TextView frameSettingsLabel = new TextView(this);
-        frameSettingsLabel.setText("Frame Settings:");
+        frameSettingsLabel.setText("Frame Settings");
         frameSettingsLabel.setTextSize(16);
         frameSettingsLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         frameSettingsLabel.setPadding(0, 10, 0, 5);
@@ -217,7 +212,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         brightnessLayout.setPadding(0, 5, 0, 5);
 
         TextView brightnessLabel = new TextView(this);
-        brightnessLabel.setText("Brightness: ");
+        brightnessLabel.setText("Brightness");
         brightnessLabel.setTextSize(14);
         brightnessLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
@@ -249,7 +244,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         durationLayout.setPadding(0, 5, 0, 5);
 
         TextView durationLabel = new TextView(this);
-        durationLabel.setText("Duration (ms): ");
+        durationLabel.setText("Duration (ms)");
         durationLabel.setTextSize(14);
         durationLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
@@ -281,8 +276,8 @@ public class GlyphPatternCreatorActivity extends Activity {
         addFrameButton.setOnClickListener(v -> addFrame());
 
         // Frames list
-        TextView framesLabel = new TextView(this);
-        framesLabel.setText("Frames (" + frames.size() + "):");
+        framesLabel = new TextView(this);
+        framesLabel.setText("Frames (" + frames.size() + ")");
         framesLabel.setTextSize(16);
         framesLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         framesLabel.setPadding(0, 10, 0, 5);
@@ -296,7 +291,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         previewLayout.setPadding(0, 10, 0, 10);
 
         previewButton = new Button(this);
-        previewButton.setText("Preview Pattern");
+        previewButton.setText("Preview");
         previewButton.setEnabled(false);
         previewButton.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         previewButton.setOnClickListener(v -> previewPattern());
@@ -311,14 +306,13 @@ public class GlyphPatternCreatorActivity extends Activity {
         previewLayout.addView(stopPreviewButton);
 
         saveButton = new Button(this);
-        saveButton.setText("Save Pattern");
+        saveButton.setText("Save");
         saveButton.setEnabled(false);
         saveButton.setOnClickListener(v -> savePattern());
 
         mainLayout.addView(title);
         mainLayout.addView(statusText);
         mainLayout.addView(templatesLabel);
-        mainLayout.addView(templatesDesc);
         mainLayout.addView(templatesLayout);
         mainLayout.addView(templatesLayout2);
         mainLayout.addView(ledLabel);
@@ -343,12 +337,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         int selectedCount = 0;
         for (boolean b : selectedZones) if (b) selectedCount++;
 
-        StringBuilder sb = new StringBuilder();
-        sb.append("Frames: ").append(frames.size()).append(" | Selected LEDs: ").append(selectedCount).append("/").append(LED_COUNT);
-        if (selectedCount == 0) {
-            sb.append(" (select at least one LED)");
-        }
-        statusText.setText(sb.toString());
+        statusText.setText(frames.size() + " frames · " + selectedCount + "/" + LED_COUNT + " LEDs (0-5 White, 6 Red)");
     }
 
     private void clearLedSelection() {
@@ -403,9 +392,7 @@ public class GlyphPatternCreatorActivity extends Activity {
     }
 
     private void refreshFramesList() {
-        // Frames list is built incrementally in addFrame()
-        TextView framesLabel = (TextView) ((LinearLayout) framesList.getParent()).getChildAt(2);
-        framesLabel.setText("Frames (" + frames.size() + "):");
+        framesLabel.setText("Frames (" + frames.size() + ")");
     }
 
     private void loadTemplate(String type) {
