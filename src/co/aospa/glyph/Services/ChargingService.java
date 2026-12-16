@@ -52,10 +52,11 @@ public class ChargingService extends Service {
     private PowerManager mPowerManager;
 
     private Sensor mAccelerometerSensor;
+    private PowerManager.WakeLock mWakeLock;
     private boolean mPowerConnected;
     private long mLastShake;
     private static final long CHARGING_DISPLAY_DURATION_MS = 1190;
-    private static final float ACCELEROMETER_THRESHOLD = 10.0f;
+    private static final float SHAKE_DELTA_THRESHOLD = 2.5f;
     private static final float ZFACEDOWN_THRESHOLD = -5.0f;
 
     private Runnable dismissCharging = new Runnable() {
@@ -83,6 +84,9 @@ public class ChargingService extends Service {
         mAccelerometerSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER, true);
         if (mAccelerometerSensor == null) {
             mAccelerometerSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        }
+        if (mAccelerometerSensor != null && !mAccelerometerSensor.isWakeUpSensor()) {
+            mWakeLock = mPowerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
         }
 
         // BATTERY_CHANGED is sticky, so starting while already plugged in also works.
@@ -117,6 +121,9 @@ public class ChargingService extends Service {
         if (DEBUG) Log.d(TAG, "Power connected");
         if (DEBUG) Log.d(TAG, "Battery level: " + getBatteryLevel());
         playChargingAnimation(true);
+        if (mWakeLock != null && !mWakeLock.isHeld()) {
+            mWakeLock.acquire();
+        }
         if (mAccelerometerSensor != null) {
             mSensorManager.registerListener(mSensorEventListener,
                     mAccelerometerSensor, SensorManager.SENSOR_DELAY_NORMAL);
@@ -127,6 +134,9 @@ public class ChargingService extends Service {
         if (DEBUG) Log.d(TAG, "Power disconnected");
         mPowerConnected = false;
         mSensorManager.unregisterListener(mSensorEventListener);
+        if (mWakeLock != null && mWakeLock.isHeld()) {
+            mWakeLock.release();
+        }
         mThreadHandler.removeCallbacksAndMessages(null);
         mThreadHandler.post(dismissCharging);
     }
@@ -164,7 +174,8 @@ public class ChargingService extends Service {
             float acceleration = (float) Math.sqrt(x * x + y * y + z * z);
             long now = SystemClock.elapsedRealtime();
 
-            if (acceleration > ACCELEROMETER_THRESHOLD && z <= ZFACEDOWN_THRESHOLD
+            float delta = Math.abs(acceleration - SensorManager.GRAVITY_EARTH);
+            if (delta > SHAKE_DELTA_THRESHOLD && z <= ZFACEDOWN_THRESHOLD
                     && !mPowerManager.isInteractive()
                     && now - mLastShake >= CHARGING_DISPLAY_DURATION_MS) {
                 mLastShake = now;
