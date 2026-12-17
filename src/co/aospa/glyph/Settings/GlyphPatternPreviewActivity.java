@@ -46,7 +46,8 @@ public class GlyphPatternPreviewActivity extends Activity {
     private GlyphPattern composerPattern;
     private boolean hasComposerPattern = false;
 
-    private boolean isPreviewRunning = false;
+    private volatile boolean isPreviewRunning = false;
+    private volatile boolean previewStopped = false;
     private Thread previewThread;
 
     @Override
@@ -159,6 +160,7 @@ public class GlyphPatternPreviewActivity extends Activity {
             return;
         }
 
+        previewStopped = false;
         isPreviewRunning = true;
         updateButtonsState();
         statusText.setText("Playing composer pattern...");
@@ -170,7 +172,9 @@ public class GlyphPatternPreviewActivity extends Activity {
                 runOnUiThread(() -> {
                     isPreviewRunning = false;
                     updateButtonsState();
-                    statusText.setText("Preview complete.");
+                    if (!previewStopped) {
+                        statusText.setText("Preview complete.");
+                    }
                 });
             }
         });
@@ -178,6 +182,7 @@ public class GlyphPatternPreviewActivity extends Activity {
     }
 
     private void previewFallbackPattern() {
+        previewStopped = false;
         isPreviewRunning = true;
         updateButtonsState();
         statusText.setText("Playing fallback pattern...");
@@ -192,7 +197,9 @@ public class GlyphPatternPreviewActivity extends Activity {
                 runOnUiThread(() -> {
                     isPreviewRunning = false;
                     updateButtonsState();
-                    statusText.setText("Preview complete.");
+                    if (!previewStopped) {
+                        statusText.setText("Preview complete.");
+                    }
                 });
             }
         });
@@ -200,9 +207,14 @@ public class GlyphPatternPreviewActivity extends Activity {
     }
 
     private void stopPreview() {
-        if (previewThread != null && isPreviewRunning) {
+        previewStopped = true;
+        isPreviewRunning = false;
+        if (previewThread != null) {
             previewThread.interrupt();
+            previewThread = null;
         }
+        AnimationManager.clearLEDs();
+        updateButtonsState();
         statusText.setText("Preview stopped.");
     }
 

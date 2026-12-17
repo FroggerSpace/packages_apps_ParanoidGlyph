@@ -75,7 +75,8 @@ public class GlyphPatternCreatorActivity extends Activity {
     private int currentBrightness = 4095;
     private int currentDuration = 200;
 
-    private boolean isPreviewRunning = false;
+    private volatile boolean isPreviewRunning = false;
+    private Thread previewThread;
     private Handler previewHandler;
 
     private class FrameData {
@@ -573,7 +574,7 @@ public class GlyphPatternCreatorActivity extends Activity {
 
         statusText.setText("Playing pattern on Glyphs...");
 
-        new Thread(() -> {
+        previewThread = new Thread(() -> {
             try {
                 for (int i = 0; i < frames.size() && isPreviewRunning; i++) {
                     FrameData frame = frames.get(i);
@@ -593,7 +594,9 @@ public class GlyphPatternCreatorActivity extends Activity {
                 // Clear LEDs after preview
                 runOnUiThread(() -> {
                     AnimationManager.clearLEDs();
-                    statusText.setText("Preview complete. Frames: " + frames.size());
+                    if (isPreviewRunning) {
+                        statusText.setText("Preview complete. Frames: " + frames.size());
+                    }
                 });
 
             } catch (InterruptedException e) {
@@ -602,12 +605,16 @@ public class GlyphPatternCreatorActivity extends Activity {
                 isPreviewRunning = false;
                 runOnUiThread(this::updatePreviewButtons);
             }
-        }).start();
+        });
+        previewThread.start();
     }
 
     private void stopPreview() {
         isPreviewRunning = false;
-        AnimationManager.clearLEDs();
+        if (previewThread != null) {
+            previewThread.interrupt();
+            previewThread = null;
+        }
         AnimationManager.clearLEDs();
         updatePreviewButtons();
         statusText.setText("Preview stopped. Frames: " + frames.size());
