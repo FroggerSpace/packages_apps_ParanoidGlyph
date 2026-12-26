@@ -14,19 +14,16 @@
  * limitations under the License.
  */
 
-package co.aospa.glyph;
+package co.aospa.glyph
 
-import android.app.Application;
+import android.app.Application
+import co.aospa.glyph.Constants.Constants
+import co.aospa.glyph.Manager.SettingsManager
 
-import co.aospa.glyph.Constants.Constants;
-import co.aospa.glyph.Manager.SettingsManager;
-
-public class GlyphApplication extends Application {
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        // Services can be recreated without another boot broadcast or settings activity.
-        Constants.CONTEXT = this;
-        Constants.setBrightness(SettingsManager.getGlyphBrightness());
+class GlyphApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Constants.CONTEXT = this
+        Constants.setBrightness(SettingsManager.getGlyphBrightness())
     }
 }
