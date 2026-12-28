@@ -22,12 +22,12 @@ class ThirdPartyService : Service() {
         override fun openSession() {
             Log.d("IGlyphServiceImpl", "openSession")
             acquireWakeLock() // Acquire the wake lock when opening the session
-            StatusManager.setAnimationActive(true);
+            StatusManager.isAnimationActive = true
         }
 
         override fun closeSession() {
             Log.d("IGlyphServiceImpl", "closeSession")
-            StatusManager.setAnimationActive(false);
+            StatusManager.isAnimationActive = false
             releaseWakeLock() // Release the wake lock when closing the session
         }
 
