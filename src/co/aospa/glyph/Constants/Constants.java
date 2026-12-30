@@ -159,8 +159,7 @@ public final class Constants {
             return getDevice().equals(PHONE3A);
         }
 
-        // Nothing Phone (4a), codename "frogger": 6 white Glyph Bar squares
-        // (indexes 0..5, top to bottom) plus one red recording LED (index 6).
+        // Phone (4a): 0..5 white, 6 red
         public static boolean isPhone4a() {
             return getDevice().equals(PHONE4A);
         }

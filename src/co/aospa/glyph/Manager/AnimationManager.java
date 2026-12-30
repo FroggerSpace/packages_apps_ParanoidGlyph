@@ -549,7 +549,7 @@ public final class AnimationManager {
 
             pattern = AnimationUtils.buildPatternArray(zone1, zone2, zone3);
         } else if (Constants.Device.isPhone4a()) {
-            // Phone (4a) Glyph Bar: 6 white squares from bottom to top, red stays off.
+            // Phone (4a): bottom-to-top, red LED off
             pattern = new int[7];
             pattern[5] = bandBrightness[0]; // low
             pattern[4] = bandBrightness[1]; // mid-low
@@ -609,7 +609,7 @@ public final class AnimationManager {
             // pattern = float[zone1.length + zone2.length + zone3.length] fill with zone values
 
         } else if (Constants.Device.isPhone4a()) {
-            pattern = new float[7]; // red recording LED (index 6) stays off
+            pattern = new float[7]; // red LED off
             if (snapshot.contains("low")) {
                 pattern[5] = maxPatternBrightness;
             }
@@ -744,7 +744,6 @@ public final class AnimationManager {
     }
 
     private static void updateLedSingle(int led, float brightness) {
-        //if (DEBUG) Log.d(TAG, "Updating led | led: " + led + " | brightness: " + brightness);
         float maxPatternBrightness = (float) Constants.MAX_PATTERN_BRIGHTNESS;
         float currentBrightness = (float) Constants.getBrightness();
 
@@ -790,7 +789,7 @@ public final class AnimationManager {
 
         try {
             if (isPhone4a) {
-                // Phone (4a): single white bar falling top-to-bottom (0..5), never touching red LED (6).
+                // Phone (4a): single bar top-to-bottom, red LED off
                 int whiteLen = Math.max(1, len - 1);
                 if (progressPercent <= 0) {
                     Arrays.fill(progressArray, 0);
@@ -817,7 +816,7 @@ public final class AnimationManager {
                     for (int i = last; i <= next; i++) {
                         if (checkInterruption("progress")) throw new InterruptedException();
                         StatusManager.setProgressLedLast(i);
-                        // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
+                        // Fill bottom-to-top
                         progressArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
                         updateLedFrame(progressArray);
                         Thread.sleep(16, 666000);

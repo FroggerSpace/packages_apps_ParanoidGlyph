@@ -123,7 +123,7 @@ public final class SettingsManager {
         Context ctx = getContext();
         int d = 3;
         if ("white".equals(FileUtils.readLine("/mnt/vendor/persist/color"))) d = 2;
-        // Phone (4a) Glyph Bar is brighter at low driver values; use higher default index
+        // Phone (4a) default index for curved scale
         if (Constants.Device.isPhone4a()) d = 5;
         return PreferenceManager.getDefaultSharedPreferences(ctx)
                 .getInt(Constants.GLYPH_BRIGHTNESS, d);
@@ -228,11 +228,6 @@ public final class SettingsManager {
                         ResourceUtils.getString("glyph_settings_call_animations_default"));
     }
 
-//    public static boolean isGlyphRingtoneSyncEnabled() {
-//        Context ctx = getContext();
-//        return PreferenceManager.getDefaultSharedPreferences(ctx)
-//                .getBoolean(Constants.GLYPH_CALL_TONE_SYNC, false);
-//    }
 
     public static boolean isGlyphNotifsSyncEnabled() {
         Context ctx = getContext();

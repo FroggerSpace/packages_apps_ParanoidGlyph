@@ -19,9 +19,7 @@
     <!-- Device: Nothing Phone (4a) / frogger -->
     <string name="glyph_settings_device" translatable="false">phone4a</string>
 
-    <!-- The aw20036 driver takes 0..255 per LED. The Glyph Bar is already
-         bright at low values, so the levels follow a curve instead of a
-         straight line: small steps at the dim end, larger ones at the top. -->
+    <!-- Curved 0..255 brightness steps for aw20036 -->
     <integer name="glyph_settings_brightness_max" translatable="false">255</integer>
     <integer-array name="glyph_settings_brightness_levels" translatable="false">
         <item>10</item>

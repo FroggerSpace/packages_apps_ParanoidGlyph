@@ -33,7 +33,7 @@
         <item>7</item>
     </integer-array>
 
-    <!-- Battery Animations: all seven LEDs, including the red recording LED. -->
+    <!-- Battery Animations -->
     <integer name="glyph_settings_battery_levels_num" translatable="false">7</integer>
 
     <!-- Call Animations -->
@@ -55,13 +55,13 @@
     <!-- Volume Animations -->
     <integer name="glyph_settings_volume_levels_num" translatable="false">7</integer>
 
-    <!-- 6 white zones + 1 red recording LED -->
+    <!-- 6 white + 1 red LED -->
     <integer-array name="glyph_zone_channel_count">
         <item>6</item>
         <item>1</item>
     </integer-array>
 
-    <!-- Bottom red LED is the recording indicator on Phone (4a) -->
+    <!-- Recording LED index -->
     <integer name="glyph_red_led_index">6</integer>
 
 </resources>
