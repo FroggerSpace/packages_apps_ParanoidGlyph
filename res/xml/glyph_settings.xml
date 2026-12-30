@@ -160,6 +160,13 @@
         android:title="@string/glyph_settings_red_led_title">
 
         <SwitchPreferenceCompat
+            android:key="glyph_settings_red_led_animations"
+            android:icon="@drawable/ic_light_filled"
+            android:defaultValue="false"
+            android:title="@string/glyph_settings_red_led_animations_title"
+            android:summary="@string/glyph_settings_red_led_animations_summary" />
+
+        <SwitchPreferenceCompat
             android:key="glyph_settings_mic_activity_toggle"
             android:icon="@drawable/ic_mic"
             android:defaultValue="false"

@@ -603,6 +603,11 @@ public final class SettingsManager {
     }
 
 
+    public static boolean isPhone4aRedLedEnabled() {
+        return PreferenceManager.getDefaultSharedPreferences(getContext())
+                .getBoolean("glyph_settings_red_led_animations", false);
+    }
+
     public static class Pulse {
 
         public static boolean isLockscreenPulseEnabled() {

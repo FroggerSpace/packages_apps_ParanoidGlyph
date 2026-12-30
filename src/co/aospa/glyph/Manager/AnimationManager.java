@@ -206,9 +206,11 @@ public final class AnimationManager {
         StatusManager.setChargingAnimationActive(true);
 
         int[] batteryArray = StatusManager.getBatteryArray();
-        final int len = batteryArray.length;
+        final int rawLen = batteryArray.length;
+        final int len = (Constants.Device.isPhone4a() && !SettingsManager.isPhone4aRedLedEnabled() && rawLen > 1)
+                ? rawLen - 1 : rawLen;
         int amount = (int) Math.ceil((Math.max(0, Math.min(100, batteryLevel)) / 100D) * len);
-        int last = StatusManager.getChargingLedLast();
+        int last = Math.min(StatusManager.getChargingLedLast(), len - 1);
         int next = amount - 1;
 
         try {
@@ -216,7 +218,6 @@ public final class AnimationManager {
                 for (int i = last; i <= next; i++) {
                     if (checkInterruption("charging")) throw new InterruptedException();
                     StatusManager.setChargingLedLast(i);
-                    // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
                     batteryArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
                     updateLedFrame(batteryArray);
                     Thread.sleep(16, 666000);
@@ -299,9 +300,11 @@ public final class AnimationManager {
             return;
         }
 
-        final int len = volumeArray.length;
+        final int rawLen = volumeArray.length;
+        final int len = (Constants.Device.isPhone4a() && !SettingsManager.isPhone4aRedLedEnabled() && rawLen > 1)
+                ? rawLen - 1 : rawLen;
         int amount = (int) Math.round((volumeLevel / 100D) * len);
-        int last = StatusManager.getVolumeLedLast();
+        int last = Math.min(StatusManager.getVolumeLedLast(), len - 1);
         int next = amount - 1;
 
         try {
@@ -309,7 +312,6 @@ public final class AnimationManager {
                 for (int i = last; i <= next; i++) {
                     if (checkInterruption("volume")) throw new InterruptedException();
                     StatusManager.setVolumeLedLast(i);
-                    // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
                     volumeArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
                     updateLedFrame(volumeArray);
                     Thread.sleep(16, 666000);
@@ -469,6 +471,11 @@ public final class AnimationManager {
         clearLEDs();
         StatusManager.setCallLedActive(false);
         if (DEBUG) Log.d(TAG, "Done playing Call Animation");
+    }
+
+    private static boolean isPhone4aRedBlocked(int led) {
+        return Constants.Device.isPhone4a() && led == 6
+                && !SettingsManager.isPhone4aRedLedEnabled();
     }
 
     public static void playEssential() {
@@ -732,6 +739,11 @@ public final class AnimationManager {
             }
         }
 
+        if (Constants.Device.isPhone4a() && pattern.length == 7
+                && !SettingsManager.isPhone4aRedLedEnabled()) {
+            pattern[6] = 0;
+        }
+
         FileUtils.writeFrameLed(pattern);
     }
 
@@ -760,6 +772,10 @@ public final class AnimationManager {
                 && brightness < (maxPatternBrightness / 100 * 60)) {
             brightness = maxPatternBrightness / 100 * 60;
             }
+        }
+
+        if (isPhone4aRedBlocked(led)) {
+            brightness = 0;
         }
 
         brightness = brightness / maxPatternBrightness * currentBrightness;

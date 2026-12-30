@@ -284,6 +284,10 @@
     <string name="file_export_complete_message">File saved successfully!</string>
     <string name="file_already_exported_summary">File already saved</string>
 
+    <!-- Red LED in animations (Phone 4a) -->
+    <string name="glyph_settings_red_led_animations_title">Use red LED in animations</string>
+    <string name="glyph_settings_red_led_animations_summary">Include the red recording dot in charging, volume, progress, and patterns</string>
+
     <!-- Glyph Composer -->
     <string name="glyph_settings_composer_title">Glyph Composer</string>
     <string name="glyph_settings_composer_preview_title">Preview patterns</string>
