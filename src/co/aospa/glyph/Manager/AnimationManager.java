@@ -478,6 +478,26 @@ public final class AnimationManager {
                 && !SettingsManager.isPhone4aRedLedEnabled();
     }
 
+    private static int[] getPhone4aEssentialLeds() {
+        int[] configured = SettingsManager.getEssentialLeds();
+        if (SettingsManager.isPhone4aRedLedEnabled()) {
+            return configured;
+        }
+        int count = 0;
+        for (int led : configured) {
+            if (led != 6) count++;
+        }
+        if (count == 0) {
+            return new int[]{0};
+        }
+        int[] filtered = new int[count];
+        int pos = 0;
+        for (int led : configured) {
+            if (led != 6) filtered[pos++] = led;
+        }
+        return filtered;
+    }
+
     public static void playEssential() {
         if (DEBUG) Log.d(TAG, "Playing Essential Animation");
         if (!StatusManager.isEssentialLedActive()) {
@@ -499,6 +519,16 @@ public final class AnimationManager {
                             updateLedFrame(essentialPattern);
                             Thread.sleep(16, 666000);
                         }
+                    } else if (Constants.Device.isPhone4a()) {
+                        int[] leds = getPhone4aEssentialLeds();
+                        for (int i : steps) {
+                            if (checkInterruption("essential")) throw new InterruptedException();
+                            int b = Constants.MAX_PATTERN_BRIGHTNESS / 100 * i;
+                            for (int led : leds) {
+                                updateLedSingle(led, b);
+                            }
+                            Thread.sleep(16, 666000);
+                        }
                     } else {
                         int led = ResourceUtils.getInteger("glyph_settings_notifs_essential_led");
                         for (int i : steps) {
@@ -518,6 +548,11 @@ public final class AnimationManager {
                 int patternBrightness = Constants.MAX_PATTERN_BRIGHTNESS / 100 * 60;
                 Arrays.fill(essentialPattern, patternBrightness);
                 updateLedFrame(essentialPattern);
+            } else if (Constants.Device.isPhone4a()) {
+                int b = Constants.MAX_PATTERN_BRIGHTNESS / 100 * 60;
+                for (int led : getPhone4aEssentialLeds()) {
+                    updateLedSingle(led, b);
+                }
             } else {
                 int led = ResourceUtils.getInteger("glyph_settings_notifs_essential_led");
                 updateLedSingle(led, Constants.MAX_PATTERN_BRIGHTNESS / 100 * 60);
@@ -531,6 +566,10 @@ public final class AnimationManager {
         if (!StatusManager.isAnimationActive() && !StatusManager.isAllLedActive()) {
             if (Constants.Device.isPhone3a()) {
                 clearLEDs();
+            } else if (Constants.Device.isPhone4a()) {
+                for (int led : getPhone4aEssentialLeds()) {
+                    updateLedSingle(led, 0);
+                }
             } else {
                 int led = ResourceUtils.getInteger("glyph_settings_notifs_essential_led");
                 updateLedSingle(led, 0);
@@ -702,9 +741,10 @@ public final class AnimationManager {
                     Arrays.fill(pattern, 20, 31, maxPatternBrightness / 100 * 60);
                 }
             } else if (pattern.length == 7) { // Phone (4a) Glyph Bar pattern
-                int essentialLed = ResourceUtils.getInteger("glyph_settings_notifs_essential_led");
-                if (pattern[essentialLed] < (maxPatternBrightness / 100 * 60)) {
-                    pattern[essentialLed] = maxPatternBrightness / 100 * 60;
+                for (int essentialLed : getPhone4aEssentialLeds()) {
+                    if (pattern[essentialLed] < (maxPatternBrightness / 100 * 60)) {
+                        pattern[essentialLed] = maxPatternBrightness / 100 * 60;
+                    }
                 }
             }
         }
@@ -764,6 +804,15 @@ public final class AnimationManager {
             boolean essentialLedFound = Arrays.stream(ledArray).anyMatch(x -> x == led);
             if (essentialLedFound && brightness < (maxPatternBrightness / 100 * 60)) {
                 brightness = maxPatternBrightness / 100 * 60;
+            }
+        } else if (Constants.Device.isPhone4a()) {
+            if (StatusManager.isEssentialLedActive()) {
+                for (int essentialLed : getPhone4aEssentialLeds()) {
+                    if (led == essentialLed && brightness < (maxPatternBrightness / 100 * 60)) {
+                        brightness = maxPatternBrightness / 100 * 60;
+                        break;
+                    }
+                }
             }
         } else {
             int essentialLed = ResourceUtils.getInteger("glyph_settings_notifs_essential_led");

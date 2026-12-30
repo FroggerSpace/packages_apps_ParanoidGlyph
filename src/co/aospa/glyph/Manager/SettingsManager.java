@@ -608,6 +608,33 @@ public final class SettingsManager {
                 .getBoolean("glyph_settings_red_led_animations", false);
     }
 
+    public static int[] getEssentialLeds() {
+        Set<String> defaults = Collections.singleton("0");
+        Set<String> selected = PreferenceManager.getDefaultSharedPreferences(getContext())
+                .getStringSet("glyph_settings_essential_leds", defaults);
+        if (selected == null || selected.isEmpty()) {
+            return new int[]{0};
+        }
+        List<Integer> leds = new ArrayList<>();
+        for (String val : selected) {
+            try {
+                int idx = Integer.parseInt(val);
+                if (idx >= 0 && idx <= 6) {
+                    leds.add(idx);
+                }
+            } catch (NumberFormatException ignored) {}
+        }
+        if (leds.isEmpty()) {
+            return new int[]{0};
+        }
+        Collections.sort(leds);
+        int[] result = new int[leds.size()];
+        for (int i = 0; i < leds.size(); i++) {
+            result[i] = leds.get(i);
+        }
+        return result;
+    }
+
     public static class Pulse {
 
         public static boolean isLockscreenPulseEnabled() {

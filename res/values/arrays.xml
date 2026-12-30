@@ -79,4 +79,26 @@
         <item>6</item>
         <item>7</item>
     </string-array>
+    <string-array name="glyph_essential_led_entries">
+        <item>@string/glyph_settings_essential_led_bar1</item>
+        <item>@string/glyph_settings_essential_led_bar2</item>
+        <item>@string/glyph_settings_essential_led_bar3</item>
+        <item>@string/glyph_settings_essential_led_bar4</item>
+        <item>@string/glyph_settings_essential_led_bar5</item>
+        <item>@string/glyph_settings_essential_led_bar6</item>
+        <item>@string/glyph_settings_essential_led_red</item>
+    </string-array>
+    <string-array name="glyph_essential_led_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string-array name="glyph_essential_led_defaults" translatable="false">
+        <item>0</item>
+    </string-array>
+
 </resources>

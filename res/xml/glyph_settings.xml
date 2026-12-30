@@ -133,6 +133,17 @@
             </intent>
         </Preference>
 
+        <MultiSelectListPreference
+            android:key="glyph_settings_essential_leds"
+            android:icon="@drawable/ic_light_filled"
+            android:title="@string/glyph_settings_essential_leds_title"
+            android:summary="@string/glyph_settings_essential_leds_summary"
+            android:entries="@array/glyph_essential_led_entries"
+            android:entryValues="@array/glyph_essential_led_values"
+            android:defaultValue="@array/glyph_essential_led_defaults"
+            android:positiveButtonText="@android:string/ok"
+            android:negativeButtonText="@android:string/cancel" />
+
     </PreferenceCategory>
 
     <PreferenceCategory
