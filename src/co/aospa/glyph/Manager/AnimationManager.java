@@ -785,27 +785,51 @@ public final class AnimationManager {
         }
 
         final int len = progressArray.length;
-        int amount = (int) Math.round((progressPercent / 100D) * len);
+        final boolean isPhone4a = Constants.Device.isPhone4a();
         int last = StatusManager.getProgressLedLast();
-        int next = amount - 1;
 
         try {
-            if (last <= next) {
-                for (int i = last; i <= next; i++) {
-                    if (checkInterruption("progress")) throw new InterruptedException();
-                    StatusManager.setProgressLedLast(i);
-                    // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
-                    progressArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
+            if (isPhone4a) {
+                // Phone (4a): single white bar falling top-to-bottom (0..5), never touching red LED (6).
+                int whiteLen = Math.max(1, len - 1);
+                if (progressPercent <= 0) {
+                    Arrays.fill(progressArray, 0);
+                    StatusManager.setProgressLedLast(0);
                     updateLedFrame(progressArray);
-                    Thread.sleep(16, 666000);
+                } else {
+                    int target = Math.min(whiteLen - 1,
+                            Math.max(0, (int) Math.ceil((progressPercent / 100D) * whiteLen) - 1));
+                    int step = (last <= target) ? 1 : -1;
+                    for (int i = last; ; i += step) {
+                        if (checkInterruption("progress")) throw new InterruptedException();
+                        Arrays.fill(progressArray, 0);
+                        progressArray[i] = Constants.MAX_PATTERN_BRIGHTNESS;
+                        StatusManager.setProgressLedLast(i);
+                        updateLedFrame(progressArray);
+                        if (i == target) break;
+                        Thread.sleep(16, 666000);
+                    }
                 }
-            } else if (last > next) {
-                for (int i = last; i > next; i--) {
-                    if (checkInterruption("progress")) throw new InterruptedException();
-                    StatusManager.setProgressLedLast(i);
-                    progressArray[len - 1 - i] = 0;
-                    updateLedFrame(progressArray);
-                    Thread.sleep(16, 666000);
+            } else {
+                int amount = (int) Math.round((progressPercent / 100D) * len);
+                int next = amount - 1;
+                if (last <= next) {
+                    for (int i = last; i <= next; i++) {
+                        if (checkInterruption("progress")) throw new InterruptedException();
+                        StatusManager.setProgressLedLast(i);
+                        // Bottom-to-top: logical i (0 = bottom) -> physical len - 1 - i.
+                        progressArray[len - 1 - i] = Constants.MAX_PATTERN_BRIGHTNESS;
+                        updateLedFrame(progressArray);
+                        Thread.sleep(16, 666000);
+                    }
+                } else if (last > next) {
+                    for (int i = last; i > next; i--) {
+                        if (checkInterruption("progress")) throw new InterruptedException();
+                        StatusManager.setProgressLedLast(i);
+                        progressArray[len - 1 - i] = 0;
+                        updateLedFrame(progressArray);
+                        Thread.sleep(16, 666000);
+                    }
                 }
             }
         } catch (InterruptedException e) {
