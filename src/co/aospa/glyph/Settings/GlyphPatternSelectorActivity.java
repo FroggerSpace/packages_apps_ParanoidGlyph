@@ -33,6 +33,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import co.aospa.glyph.R;
+
 import co.aospa.glyph.Composer.GlyphComposerParser;
 import co.aospa.glyph.Composer.GlyphPattern;
 
@@ -73,13 +75,13 @@ public class GlyphPatternSelectorActivity extends Activity {
         mainLayout.setPadding(40, 100, 40, 40);
 
         TextView title = new TextView(this);
-        title.setText("Apply Glyph Pattern");
+        title.setText(R.string.glyph_settings_composer_apply_title);
         title.setTextSize(22);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setPadding(0, 0, 0, 20);
 
         statusText = new TextView(this);
-        statusText.setText("Scanning Glyph/Ringtones, Notifications, Call...");
+        statusText.setText(R.string.composer_selector_scanning);
         statusText.setTextSize(12);
         statusText.setPadding(0, 0, 0, 20);
 
@@ -106,7 +108,7 @@ public class GlyphPatternSelectorActivity extends Activity {
         currentPatternText.setPadding(0, 0, 0, 20);
 
         TextView availableLabel = new TextView(this);
-        availableLabel.setText("Available Patterns");
+        availableLabel.setText(R.string.composer_selector_available);
         availableLabel.setTextSize(16);
         availableLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         availableLabel.setPadding(0, 10, 0, 5);
@@ -118,7 +120,7 @@ public class GlyphPatternSelectorActivity extends Activity {
         patternListView.setLayoutParams(lp);
 
         selectPatternButton = new Button(this);
-        selectPatternButton.setText("Apply Pattern");
+        selectPatternButton.setText(R.string.composer_selector_apply);
         selectPatternButton.setEnabled(false);
         selectPatternButton.setOnClickListener(v -> applySelectedPattern());
 
@@ -140,7 +142,7 @@ public class GlyphPatternSelectorActivity extends Activity {
         currentRingtoneUri = RingtoneManager.getActualDefaultRingtoneUri(
                 this, RingtoneManager.TYPE_RINGTONE);
         if (currentRingtoneUri == null) {
-            currentRingtoneText.setText("No default ringtone set");
+            currentRingtoneText.setText(R.string.composer_selector_no_ringtone);
             currentPatternText.setText("N/A");
             selectPatternButton.setEnabled(false);
             return;
@@ -218,20 +220,20 @@ public class GlyphPatternSelectorActivity extends Activity {
     private void applySelectedPattern() {
         int position = patternListView.getCheckedItemPosition();
         if (position == ListView.INVALID_POSITION) {
-            Toast.makeText(this, "No pattern selected", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.composer_selector_no_selection, Toast.LENGTH_SHORT).show();
             return;
         }
 
         File selectedPattern = patternFiles.get(position);
 
         if (currentRingtoneUri == null) {
-            Toast.makeText(this, "No default ringtone set", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.composer_selector_no_ringtone, Toast.LENGTH_SHORT).show();
             return;
         }
 
         new AlertDialog.Builder(this)
-                .setTitle("Apply Pattern")
-                .setMessage("Apply '" + selectedPattern.getName() + "' to your current ringtone?")
+                .setTitle(R.string.composer_selector_apply)
+                .setMessage("Use '" + selectedPattern.getName() + "' for your current ringtone?")
                 .setPositiveButton("Apply", (dialog, which) -> {
                     applyPatternToRingtone(selectedPattern);
                 })
@@ -244,15 +246,15 @@ public class GlyphPatternSelectorActivity extends Activity {
             if (!currentRingtoneUri.equals(RingtoneManager.getActualDefaultRingtoneUri(
                     this, RingtoneManager.TYPE_RINGTONE))) {
                 loadCurrentRingtone();
-                Toast.makeText(this, "Ringtone changed. Select a pattern again.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.composer_selector_ringtone_changed, Toast.LENGTH_LONG).show();
                 return;
             }
 
             GlyphComposerParser.applyPatternToRingtone(this, currentRingtoneUri, sourcePattern);
             loadCurrentRingtone();
 
-            Toast.makeText(this, "Pattern applied successfully!", Toast.LENGTH_LONG).show();
-            statusText.setText("Pattern '" + sourcePattern.getName() + "' applied to ringtone.");
+            Toast.makeText(this, R.string.composer_selector_applied, Toast.LENGTH_SHORT).show();
+            statusText.setText("Using '" + sourcePattern.getName() + "'");
 
         } catch (Exception e) {
             Log.e(TAG, "Error applying pattern", e);

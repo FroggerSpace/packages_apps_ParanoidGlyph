@@ -287,12 +287,45 @@
     <!-- Glyph Composer -->
     <string name="glyph_settings_composer_title">Glyph Composer</string>
     <string name="glyph_settings_composer_preview_title">Preview patterns</string>
-    <string name="glyph_settings_composer_preview_summary">Preview composer and fallback animations</string>
+    <string name="glyph_settings_composer_preview_summary">Test your ringtone pattern on Glyphs</string>
 
-    <string name="glyph_settings_composer_apply_title">Apply pattern to ringtone</string>
-    <string name="glyph_settings_composer_apply_summary">Apply a saved pattern to your ringtone</string>
+    <string name="glyph_settings_composer_apply_title">Choose pattern</string>
+    <string name="glyph_settings_composer_apply_summary">Use a saved pattern for your ringtone</string>
 
     <string name="glyph_settings_composer_create_title">Create pattern</string>
-    <string name="glyph_settings_composer_create_summary">Design custom Glyph patterns</string>
+    <string name="glyph_settings_composer_create_summary">Build a custom light pattern</string>
+
+    <string name="composer_playing">Now Playing…</string>
+    <string name="composer_playing_default">Playing default…</string>
+    <string name="composer_preview_done">Preview finished</string>
+    <string name="composer_preview_stopped">Stopped</string>
+    <string name="composer_stop">Stop</string>
+    <string name="composer_play_pattern">Play pattern</string>
+    <string name="composer_play_default">Play default</string>
+    <string name="composer_no_pattern">No custom pattern found</string>
+
+    <string name="composer_selector_scanning">Looking for saved patterns…</string>
+    <string name="composer_selector_available">Saved patterns</string>
+    <string name="composer_selector_apply">Use pattern</string>
+    <string name="composer_selector_no_selection">Pick a pattern first</string>
+    <string name="composer_selector_no_ringtone">No ringtone set</string>
+    <string name="composer_selector_ringtone_changed">Ringtone changed — pick again</string>
+    <string name="composer_selector_applied">Pattern ready</string>
+
+    <string name="composer_creator_presets">Quick presets (15s)</string>
+    <string name="composer_creator_lights">Lights</string>
+    <string name="composer_creator_clear">Clear</string>
+    <string name="composer_creator_step_settings">Step settings</string>
+    <string name="composer_creator_brightness">Brightness</string>
+    <string name="composer_creator_length">Length</string>
+    <string name="composer_creator_add_step">Add step</string>
+    <string name="composer_creator_preview">Play</string>
+    <string name="composer_creator_save">Save</string>
+    <string name="composer_creator_pick_light">Pick at least one light</string>
+    <string name="composer_creator_no_steps_play">Add a step first</string>
+    <string name="composer_creator_no_steps_save">Add a step before saving</string>
+    <string name="composer_creator_save_title">Save pattern</string>
+    <string name="composer_creator_name_hint">Pattern name</string>
+    <string name="composer_creator_enter_name">Enter a pattern name</string>
 
 </resources>

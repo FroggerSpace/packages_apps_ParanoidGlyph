@@ -29,6 +29,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import co.aospa.glyph.R;
+
 import co.aospa.glyph.Composer.GlyphComposerParser;
 import co.aospa.glyph.Composer.GlyphPattern;
 import co.aospa.glyph.Manager.AnimationManager;
@@ -90,23 +92,23 @@ public class GlyphPatternPreviewActivity extends Activity {
         statusText.setLineSpacing(6, 1.0f);
 
         TextView infoText = new TextView(this);
-        infoText.setText("Fallback: Default notification animation");
+        infoText.setText("Default: system animation");
         infoText.setTextSize(12);
         infoText.setTextColor(0xFF999999);
         infoText.setPadding(0, 0, 0, 24);
 
         previewComposerButton = new Button(this);
-        previewComposerButton.setText("Preview Composer Pattern");
+        previewComposerButton.setText(R.string.composer_play_pattern);
         previewComposerButton.setEnabled(false);
         previewComposerButton.setOnClickListener(v -> previewComposerPattern());
 
         previewFallbackButton = new Button(this);
-        previewFallbackButton.setText("Preview Fallback Pattern");
+        previewFallbackButton.setText(R.string.composer_play_default);
         previewFallbackButton.setEnabled(false);
         previewFallbackButton.setOnClickListener(v -> previewFallbackPattern());
 
         stopButton = new Button(this);
-        stopButton.setText("Stop Preview");
+        stopButton.setText(R.string.composer_stop);
         stopButton.setEnabled(false);
         stopButton.setOnClickListener(v -> stopPreview());
 
@@ -140,7 +142,7 @@ public class GlyphPatternPreviewActivity extends Activity {
                         "Composer pattern: None");
             }
         } else {
-            statusText.setText("No default ringtone set.");
+            statusText.setText(R.string.composer_selector_no_ringtone);
         }
 
         updateButtonsState();
@@ -156,14 +158,14 @@ public class GlyphPatternPreviewActivity extends Activity {
 
     private void previewComposerPattern() {
         if (composerPattern == null || composerPattern.getFrames() == null) {
-            Toast.makeText(this, "No composer pattern available", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.composer_no_pattern, Toast.LENGTH_SHORT).show();
             return;
         }
 
         previewStopped = false;
         isPreviewRunning = true;
         updateButtonsState();
-        statusText.setText("Playing composer pattern...");
+        statusText.setText(R.string.composer_playing);
 
         previewThread = new Thread(() -> {
             try {
@@ -173,7 +175,7 @@ public class GlyphPatternPreviewActivity extends Activity {
                     isPreviewRunning = false;
                     updateButtonsState();
                     if (!previewStopped) {
-                        statusText.setText("Preview complete.");
+                        statusText.setText(R.string.composer_preview_done);
                     }
                 });
             }
@@ -185,7 +187,7 @@ public class GlyphPatternPreviewActivity extends Activity {
         previewStopped = false;
         isPreviewRunning = true;
         updateButtonsState();
-        statusText.setText("Playing fallback pattern...");
+        statusText.setText(R.string.composer_playing_default);
 
         previewThread = new Thread(() -> {
             try {
@@ -198,7 +200,7 @@ public class GlyphPatternPreviewActivity extends Activity {
                     isPreviewRunning = false;
                     updateButtonsState();
                     if (!previewStopped) {
-                        statusText.setText("Preview complete.");
+                        statusText.setText(R.string.composer_preview_done);
                     }
                 });
             }
@@ -215,7 +217,7 @@ public class GlyphPatternPreviewActivity extends Activity {
         }
         AnimationManager.clearLEDs();
         updateButtonsState();
-        statusText.setText("Preview stopped.");
+        statusText.setText(R.string.composer_preview_stopped);
     }
 
     private void updateButtonsState() {

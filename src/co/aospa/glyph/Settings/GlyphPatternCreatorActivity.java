@@ -39,6 +39,8 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import co.aospa.glyph.R;
+
 import co.aospa.glyph.Composer.GlyphPattern;
 import co.aospa.glyph.Manager.AnimationManager;
 import co.aospa.glyph.Manager.SettingsManager;
@@ -112,20 +114,20 @@ public class GlyphPatternCreatorActivity extends Activity {
         mainLayout.setPadding(40, 100, 40, 40);
 
         TextView title = new TextView(this);
-        title.setText("Glyph Pattern Creator");
+        title.setText(R.string.glyph_settings_composer_create_title);
         title.setTextSize(22);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setPadding(0, 0, 0, 20);
 
         statusText = new TextView(this);
-        statusText.setText("0 frames · 0/" + LED_COUNT + " LEDs (0-5 White, 6 Red)");
+        statusText.setText("0 steps · Pick lights below");
         statusText.setTextSize(12);
         statusText.setTextColor(0xFF999999);
         statusText.setPadding(0, 0, 0, 20);
 
         // Quick Templates
         TextView templatesLabel = new TextView(this);
-        templatesLabel.setText("Templates (15s)");
+        templatesLabel.setText(R.string.composer_creator_presets);
         templatesLabel.setTextSize(16);
         templatesLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         templatesLabel.setPadding(0, 10, 0, 5);
@@ -176,7 +178,7 @@ public class GlyphPatternCreatorActivity extends Activity {
 
         // LED Grid
         TextView ledLabel = new TextView(this);
-        ledLabel.setText("LED Zones");
+        ledLabel.setText(R.string.composer_creator_lights);
         ledLabel.setTextSize(16);
         ledLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         ledLabel.setPadding(0, 10, 0, 5);
@@ -188,7 +190,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         for (int i = 0; i < LED_COUNT; i++) {
             final int zone = i;
             CheckBox checkBox = new CheckBox(this);
-            checkBox.setText("LED " + i + (i == 6 ? " (Red)" : " (White)"));
+            checkBox.setText(i == 6 ? "Red dot" : "Bar " + (i + 1));
             checkBox.setTextSize(12);
             checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 selectedZones[zone] = isChecked;
@@ -198,12 +200,12 @@ public class GlyphPatternCreatorActivity extends Activity {
         }
 
         Button clearButton = new Button(this);
-        clearButton.setText("Clear Selection");
+        clearButton.setText(R.string.composer_creator_clear);
         clearButton.setOnClickListener(v -> clearLedSelection());
 
         // Frame settings
         TextView frameSettingsLabel = new TextView(this);
-        frameSettingsLabel.setText("Frame Settings");
+        frameSettingsLabel.setText(R.string.composer_creator_step_settings);
         frameSettingsLabel.setTextSize(16);
         frameSettingsLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         frameSettingsLabel.setPadding(0, 10, 0, 5);
@@ -213,12 +215,12 @@ public class GlyphPatternCreatorActivity extends Activity {
         brightnessLayout.setPadding(0, 5, 0, 5);
 
         TextView brightnessLabel = new TextView(this);
-        brightnessLabel.setText("Brightness");
+        brightnessLabel.setText(R.string.composer_creator_brightness);
         brightnessLabel.setTextSize(14);
         brightnessLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         brightnessValue = new TextView(this);
-        brightnessValue.setText("4095");
+        brightnessValue.setText("100%");
         brightnessValue.setTextSize(14);
         brightnessValue.setTypeface(null, android.graphics.Typeface.BOLD);
 
@@ -229,7 +231,7 @@ public class GlyphPatternCreatorActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 currentBrightness = progress;
-                brightnessValue.setText(String.valueOf(progress));
+                brightnessValue.setText(Math.round(progress * 100f / 4095f) + "%");
             }
             @Override
             public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -245,12 +247,12 @@ public class GlyphPatternCreatorActivity extends Activity {
         durationLayout.setPadding(0, 5, 0, 5);
 
         TextView durationLabel = new TextView(this);
-        durationLabel.setText("Duration (ms)");
+        durationLabel.setText(R.string.composer_creator_length);
         durationLabel.setTextSize(14);
         durationLabel.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         durationValue = new TextView(this);
-        durationValue.setText("200");
+        durationValue.setText("0.2 s");
         durationValue.setTextSize(14);
         durationValue.setTypeface(null, android.graphics.Typeface.BOLD);
 
@@ -261,7 +263,7 @@ public class GlyphPatternCreatorActivity extends Activity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 currentDuration = progress;
-                durationValue.setText(String.valueOf(progress));
+                durationValue.setText(String.format(java.util.Locale.US, "%.2f s", progress / 1000f));
             }
             @Override
             public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -273,12 +275,12 @@ public class GlyphPatternCreatorActivity extends Activity {
         durationLayout.addView(durationValue);
 
         addFrameButton = new Button(this);
-        addFrameButton.setText("Add Frame");
+        addFrameButton.setText(R.string.composer_creator_add_step);
         addFrameButton.setOnClickListener(v -> addFrame());
 
         // Frames list
         framesLabel = new TextView(this);
-        framesLabel.setText("Frames (" + frames.size() + ")");
+        framesLabel.setText("Steps (" + frames.size() + ")");
         framesLabel.setTextSize(16);
         framesLabel.setTypeface(null, android.graphics.Typeface.BOLD);
         framesLabel.setPadding(0, 10, 0, 5);
@@ -292,13 +294,13 @@ public class GlyphPatternCreatorActivity extends Activity {
         previewLayout.setPadding(0, 10, 0, 10);
 
         previewButton = new Button(this);
-        previewButton.setText("Preview");
+        previewButton.setText(R.string.composer_creator_preview);
         previewButton.setEnabled(false);
         previewButton.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         previewButton.setOnClickListener(v -> previewPattern());
 
         stopPreviewButton = new Button(this);
-        stopPreviewButton.setText("Stop");
+        stopPreviewButton.setText(R.string.composer_stop);
         stopPreviewButton.setEnabled(false);
         stopPreviewButton.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         stopPreviewButton.setOnClickListener(v -> stopPreview());
@@ -307,7 +309,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         previewLayout.addView(stopPreviewButton);
 
         saveButton = new Button(this);
-        saveButton.setText("Save");
+        saveButton.setText(R.string.composer_creator_save);
         saveButton.setEnabled(false);
         saveButton.setOnClickListener(v -> savePattern());
 
@@ -338,7 +340,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         int selectedCount = 0;
         for (boolean b : selectedZones) if (b) selectedCount++;
 
-        statusText.setText(frames.size() + " frames · " + selectedCount + "/" + LED_COUNT + " LEDs (0-5 White, 6 Red)");
+        statusText.setText(frames.size() + " steps · " + selectedCount + " selected");
     }
 
     private void clearLedSelection() {
@@ -359,7 +361,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         for (boolean b : selectedZones) if (b) selectedCount++;
 
         if (selectedCount == 0) {
-            Toast.makeText(this, "Select at least one LED zone", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.composer_creator_pick_light, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -377,8 +379,13 @@ public class GlyphPatternCreatorActivity extends Activity {
 
         // Add to UI
         TextView frameView = new TextView(this);
-        frameView.setText("Frame " + frames.size() + ": LEDs " + java.util.Arrays.toString(zonesArray) +
-                " | Brightness: " + currentBrightness + " | Duration: " + currentDuration + "ms");
+        StringBuilder labels = new StringBuilder();
+        for (int z = 0; z < zonesArray.length; z++) {
+            if (z > 0) labels.append(", ");
+            labels.append(zonesArray[z] == 6 ? "Red dot" : "Bar " + (zonesArray[z] + 1));
+        }
+        int pct = Math.round(currentBrightness * 100f / 4095f);
+        frameView.setText("Step " + frames.size() + " · " + labels + " · " + pct + "% · " + currentDuration + " ms");
         frameView.setTextSize(12);
         frameView.setPadding(10, 5, 10, 5);
         frameView.setBackgroundResource(android.R.drawable.list_selector_background);
@@ -389,11 +396,11 @@ public class GlyphPatternCreatorActivity extends Activity {
         previewButton.setEnabled(true);
         saveButton.setEnabled(true);
 
-        Toast.makeText(this, "Frame added (t=" + timestamp + "ms)", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Step " + frames.size() + " added", Toast.LENGTH_SHORT).show();
     }
 
     private void refreshFramesList() {
-        framesLabel.setText("Frames (" + frames.size() + ")");
+        framesLabel.setText("Steps (" + frames.size() + ")");
     }
 
     private void loadTemplate(String type) {
@@ -427,7 +434,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         previewButton.setEnabled(true);
         saveButton.setEnabled(true);
 
-        Toast.makeText(this, "Template loaded: " + type.toUpperCase() + " (15s, " + frames.size() + " frames)", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, type.toUpperCase() + " preset loaded (" + frames.size() + " steps)", Toast.LENGTH_SHORT).show();
     }
 
     private void generateWaveTemplate() {
@@ -565,14 +572,14 @@ public class GlyphPatternCreatorActivity extends Activity {
 
     private void previewPattern() {
         if (frames.isEmpty()) {
-            Toast.makeText(this, "No frames to preview", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.composer_creator_no_steps_play, Toast.LENGTH_SHORT).show();
             return;
         }
 
         isPreviewRunning = true;
         updatePreviewButtons();
 
-        statusText.setText("Playing pattern on Glyphs...");
+        statusText.setText(R.string.composer_playing);
 
         previewThread = new Thread(() -> {
             try {
@@ -595,7 +602,7 @@ public class GlyphPatternCreatorActivity extends Activity {
                 runOnUiThread(() -> {
                     AnimationManager.clearLEDs();
                     if (isPreviewRunning) {
-                        statusText.setText("Preview complete. Frames: " + frames.size());
+                        statusText.setText(R.string.composer_preview_done);
                     }
                 });
 
@@ -617,7 +624,7 @@ public class GlyphPatternCreatorActivity extends Activity {
         }
         AnimationManager.clearLEDs();
         updatePreviewButtons();
-        statusText.setText("Preview stopped. Frames: " + frames.size());
+        statusText.setText(R.string.composer_preview_stopped);
     }
 
     private void updatePreviewButtons() {
@@ -627,22 +634,22 @@ public class GlyphPatternCreatorActivity extends Activity {
 
     private void savePattern() {
         if (frames.isEmpty()) {
-            Toast.makeText(this, "No frames to save", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.composer_creator_no_steps_save, Toast.LENGTH_SHORT).show();
             return;
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Save Pattern");
+        builder.setTitle(R.string.composer_creator_save_title);
 
         final EditText input = new EditText(this);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
-        input.setHint("pattern_name");
+        input.setHint(R.string.composer_creator_name_hint);
         builder.setView(input);
 
         builder.setPositiveButton("Save", (dialog, which) -> {
             String name = input.getText().toString().trim();
             if (name.isEmpty()) {
-                Toast.makeText(this, "Please enter a name", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.composer_creator_enter_name, Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -706,8 +713,8 @@ public class GlyphPatternCreatorActivity extends Activity {
                 writer.write(json.toString(4)); // Pretty print with 4-space indent
             }
 
-            Toast.makeText(this, "Pattern saved to Glyph/Ringtones/" + filename, Toast.LENGTH_LONG).show();
-            statusText.setText("Saved: " + filename + " (" + frames.size() + " frames, " + totalDuration + "ms)");
+            Toast.makeText(this, "Saved as " + filename, Toast.LENGTH_LONG).show();
+            statusText.setText("Saved " + filename + " · " + frames.size() + " steps");
 
         } catch (Exception e) {
             Log.e(TAG, "Error saving pattern", e);
